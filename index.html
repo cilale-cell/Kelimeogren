@@ -1,0 +1,1008 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#4f46e5">
+    <title>LGS İngilizce Akıllı Kelime Kartları</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            background-color: #f8fafc;
+        }
+
+        /* 3D Kart Çevirme Animasyonu */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.75rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        
+        /* Dokunmatik Buton Hissi */
+        .btn-press:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- Üst Bilgi ve Kontrol Çubuğu -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:px-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Başlık ve Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">LGS İngilizce Kartları</h1>
+                        <p class="text-xs font-medium text-slate-500" id="headerSubtitle">Akıllı Tekrar Sistemi</p>
+                    </div>
+                </div>
+
+                <!-- Mod Değiştirici (Kartlar / Mini Test) ve Ayarlar -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                        <button id="modeFlashcardBtn" onclick="setMode('flashcard')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm">
+                            🗂️ Kelime Kartı
+                        </button>
+                        <button id="modeQuizBtn" onclick="setMode('quiz')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                            🎯 Mini Test
+                        </button>
+                    </div>
+
+                    <button onclick="openResetModal()" title="İlerlemeyi Sıfırla" class="p-2.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ünite Seçici ve İstatistik Çubuğu -->
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <!-- Ünite Seçim Kutusu -->
+                <div class="flex-1 min-w-0">
+                    <select id="unitFilter" onchange="handleFilterChange()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm sm:text-base font-semibold rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow">
+                        <option value="ALL">📚 Tüm Üniteler (Karışık Çalış)</option>
+                        <option value="STRUGGLING">🔥 Sadece Bilemediklerim / Zorlandıklarım</option>
+                        <option value="1">1. Ünite: Friendship (Arkadaşlık)</option>
+                        <option value="2">2. Ünite: Teen Life (Gençlik Yaşamı)</option>
+                        <option value="3">3. Ünite: In the Kitchen (Mutfakta)</option>
+                        <option value="4">4. Ünite: On the Phone (Telefonda)</option>
+                        <option value="5">5. Ünite: The Internet (İnternet)</option>
+                        <option value="6">6. Ünite: Adventures (Maceralar)</option>
+                        <option value="7">7. Ünite: Tourism (Turizm)</option>
+                        <option value="8">8. Ünite: Chores (Ev İşleri)</option>
+                        <option value="9">9. Ünite: Science (Bilim)</option>
+                        <option value="10">10. Ünite: Natural Forces (Doğal Afetler)</option>
+                    </select>
+                </div>
+
+                <!-- İlerleme Rozetleri -->
+                <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-3 text-xs sm:text-sm font-bold">
+                    <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Öğrenilen: <span id="statMastered">0</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        Tekrar: <span id="statStruggling">0</span>
+                    </span>
+                    <span class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1.5">
+                        Kalan: <span id="statRemaining">0</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- İlerleme Çubuğu (Progress Bar) -->
+            <div class="w-full bg-slate-200 h-2 rounded-full mt-3 overflow-hidden">
+                <div id="progressBar" class="bg-emerald-500 h-full transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana Çalışma Alanı -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 sm:px-6 sm:py-8 flex flex-col items-center justify-center">
+        
+        <!-- 1. GÖRÜNÜM: KELİME KARTI MODU (FLASHCARD) -->
+        <div id="flashcardView" class="w-full flex flex-col items-center">
+            
+            <!-- Kart Alanı -->
+            <div id="cardContainer" class="w-full max-w-2xl h-[340px] sm:h-[390px] perspective-1000 cursor-pointer" onclick="flipCard()">
+                <div id="cardInner" class="flip-card-inner shadow-xl shadow-slate-200/80 rounded-[1.75rem]">
+                    
+                    <!-- ÖN YÜZ (İngilizce Kelime) -->
+                    <div class="flip-card-front bg-white border-2 border-slate-200/90 p-6 sm:p-10 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span id="cardUnitBadge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                Unit 1: Friendship
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span id="cardStatusBadge" class="hidden px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+                                    🔁 Tekrar Kartı
+                                </span>
+                                <!-- Sesli Okuma Butonu -->
+                                <button type="button" onclick="speakWord(event)" aria-label="Telaffuzu Dinle" class="btn-press w-12 h-12 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors border border-indigo-200/70 shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Ana İngilizce Kelime -->
+                        <div class="text-center my-auto px-2">
+                            <h2 id="frontWord" class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight break-words">
+                                count on
+                            </h2>
+                            <p id="frontHint" class="mt-3 text-sm sm:text-base font-medium text-slate-400">
+                                Anlamını görmek için karta dokun
+                            </p>
+                        </div>
+
+                        <div class="flex items-center justify-center text-xs font-semibold text-slate-400 gap-1.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Kartı çevirmek için dokunun
+                        </div>
+                    </div>
+
+                    <!-- ARKA YÜZ (Türkçe Anlam ve Örnek Cümle) -->
+                    <div class="flip-card-back bg-gradient-to-br from-indigo-600 to-indigo-800 text-white p-6 sm:p-10 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span id="backWordSmall" class="text-sm sm:text-base font-bold text-indigo-200">
+                                count on
+                            </span>
+                            <button type="button" onclick="speakWord(event)" aria-label="Tekrar Dinle" class="btn-press w-11 h-11 rounded-2xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="text-center my-auto px-2">
+                            <div class="inline-block px-3 py-1 rounded-lg bg-white/10 text-indigo-100 text-xs font-semibold mb-2">
+                                Türkçe Anlamı
+                            </div>
+                            <h3 id="backMeaning" class="text-2xl sm:text-4xl font-extrabold text-white leading-snug">
+                                Güvenmek, bel bağlamak
+                            </h3>
+                            <div id="backExampleBox" class="mt-5 p-3.5 sm:p-4 rounded-2xl bg-black/20 border border-white/10 text-left">
+                                <p id="backExampleEn" class="text-sm sm:text-base font-semibold text-indigo-100 italic">
+                                    "I always count on my best friend."
+                                </p>
+                                <p id="backExampleTr" class="text-xs sm:text-sm text-indigo-200/90 mt-1">
+                                    En iyi arkadaşıma her zaman güvenirim.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center text-xs font-medium text-indigo-200">
+                            Aşağıdaki butonlarla durumunu işaretle
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tablet Dokunmatik Kontrol Butonları -->
+            <div id="actionButtons" class="w-full max-w-2xl grid grid-cols-2 gap-4 sm:gap-6 mt-6 sm:mt-8">
+                <button onclick="answerCard(false)" class="btn-press py-4 sm:py-5 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-base sm:text-xl shadow-lg shadow-rose-200 flex flex-col sm:flex-row items-center justify-center gap-2 transition-all">
+                    <span class="text-2xl">❌</span>
+                    <span>Bilemedim <span class="block sm:inline text-xs sm:text-sm font-semibold opacity-90">(Tekrar Sor)</span></span>
+                </button>
+
+                <button onclick="answerCard(true)" class="btn-press py-4 sm:py-5 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base sm:text-xl shadow-lg shadow-emerald-200 flex flex-col sm:flex-row items-center justify-center gap-2 transition-all">
+                    <span class="text-2xl">✅</span>
+                    <span>Bildim <span class="block sm:inline text-xs sm:text-sm font-semibold opacity-90">(Öğrendim)</span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 2. GÖRÜNÜM: MİNİ TEST MODU (QUIZ) -->
+        <div id="quizView" class="hidden w-full max-w-2xl">
+            <div class="bg-white border-2 border-slate-200 rounded-[1.75rem] p-6 sm:p-10 shadow-xl shadow-slate-200/70">
+                <div class="flex items-center justify-between mb-6">
+                    <span id="quizUnitBadge" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700">
+                        Unit 1
+                    </span>
+                    <button onclick="speakQuizWord()" class="btn-press px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm flex items-center gap-2">
+                        🔊 Dinle
+                    </button>
+                </div>
+
+                <div class="text-center mb-8">
+                    <p class="text-xs sm:text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Bu kelimenin Türkçe anlamı nedir?</p>
+                    <h2 id="quizQuestionWord" class="text-3xl sm:text-5xl font-extrabold text-slate-900">
+                        generous
+                    </h2>
+                </div>
+
+                <!-- 4 Şıklı Seçenekler -->
+                <div id="quizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <div id="quizFeedback" class="hidden mt-6 p-4 rounded-2xl text-center font-bold text-sm sm:text-base"></div>
+            </div>
+        </div>
+
+        <!-- 3. GÖRÜNÜM: TEBRİKLER / LİSTE TAMAMLANDI EKRANI -->
+        <div id="emptyStateView" class="hidden w-full max-w-xl bg-white border-2 border-slate-200 rounded-[1.75rem] p-8 sm:p-12 text-center shadow-xl">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-4xl mx-auto mb-5">
+                🏆
+            </div>
+            <h2 id="emptyStateTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3">
+                Harika İş Çıkardın!
+            </h2>
+            <p id="emptyStateDesc" class="text-slate-600 text-base sm:text-lg mb-7 leading-relaxed">
+                Bu kategorideki tüm kelimeleri başarıyla tamamladın. Başka bir ünite seçebilir veya öğrendiklerini tekrar gözden geçirebilirsin.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="practiceAllInUnit()" class="btn-press px-6 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md">
+                    🔄 Bu Üniteyi Tekrar Çalış
+                </button>
+                <button onclick="selectAllUnits()" class="btn-press px-6 py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base">
+                    📚 Tüm Ünitelere Geç
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Alt Bilgi Çubuğu -->
+    <footer class="py-3 px-4 text-center text-xs text-slate-400 font-medium">
+        LGS 8. Sınıf İngilizce Müfredatı (1-10. Üniteler) • İlerleme bu cihaza otomatik kaydedilir.
+    </footer>
+
+    <!-- İlerlemeyi Sıfırlama Onay Penceresi (Custom Modal - alert/confirm yerine) -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-2xl mb-4">
+                ⚠️
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900 mb-2">İlerlemeyi Sıfırla</h3>
+            <p class="text-slate-600 text-sm sm:text-base mb-6">
+                Tüm ünitelerdeki "Öğrenildi" ve "Tekrar" kayıtları silinecek ve kelimeler başlangıç durumuna dönecektir. Emin misiniz?
+            </p>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeResetModal()" class="py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm sm:text-base">
+                    Vazgeç
+                </button>
+                <button onclick="confirmResetProgress()" class="py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm sm:text-base">
+                    Evet, Sıfırla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Toast Mesajı -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+        Mesaj
+    </div>
+
+    <script>
+        /**
+         * LGS 8. SINIF İNGİLİZCE MÜFREDATI (10 ÜNİTE KAPSAMLI KELİME HAVUZU)
+         * Her kelime nesnesi: { id, u: Ünite No, en: İngilizce, tr: Türkçe, exEn: Örnek Cümle, exTr: Cümle Çevirisi }
+         */
+        const LGS_VOCABULARY = [
+            // --- UNIT 1: FRIENDSHIP ---
+            { id: 101, u: 1, en: "accept", tr: "kabul etmek", exEn: "I'd love to accept your invitation.", exTr: "Davetini kabul etmeyi çok isterim." },
+            { id: 102, u: 1, en: "refuse", tr: "reddetmek", exEn: "She had to refuse the offer because she was busy.", exTr: "Meşgul olduğu için teklifi reddetmek zorunda kaldı." },
+            { id: 103, u: 1, en: "count on", tr: "güvenmek, bel bağlamak", exEn: "You can always count on me.", exTr: "Bana her zaman güvenebilirsin." },
+            { id: 104, u: 1, en: "rely on", tr: "güvenmek", exEn: "True friends rely on each other.", exTr: "Gerçek arkadaşlar birbirine güvenir." },
+            { id: 105, u: 1, en: "depend on", tr: "güvenmek, bağlı olmak", exEn: "I depend on my brother for help.", exTr: "Yardım konusunda ağabeyime güvenirim." },
+            { id: 106, u: 1, en: "back up", tr: "desteklemek, arka çıkmak", exEn: "My family always backs me up.", exTr: "Ailem bana her zaman arka çıkar." },
+            { id: 107, u: 1, en: "support", tr: "desteklemek", exEn: "Good friends support you in hard times.", exTr: "İyi arkadaşlar zor zamanlarda seni destekler." },
+            { id: 108, u: 1, en: "get on well with", tr: "iyi anlaşmak", exEn: "I get on well with all my classmates.", exTr: "Tüm sınıf arkadaşlarımla iyi anlaşırım." },
+            { id: 109, u: 1, en: "honest", tr: "dürüst", exEn: "An honest person never tells lies.", exTr: "Dürüst bir insan asla yalan söylemez." },
+            { id: 110, u: 1, en: "generous", tr: "cömert", exEn: "He is very generous; he loves sharing.", exTr: "O çok cömerttir; paylaşmayı sever." },
+            { id: 111, u: 1, en: "mean", tr: "cimri / kaba", exEn: "Don't be mean to your little sister.", exTr: "Küçük kız kardeşine kaba davranma." },
+            { id: 112, u: 1, en: "stubborn", tr: "inatçı", exEn: "He is so stubborn; he never changes his mind.", exTr: "O çok inatçıdır; fikrini asla değiştirmez." },
+            { id: 113, u: 1, en: "arrogant", tr: "kibirli, kendini beğenmiş", exEn: "Nobody likes arrogant people.", exTr: "Kimse kibirli insanları sevmez." },
+            { id: 114, u: 1, en: "jealous", tr: "kıskanç", exEn: "She gets jealous when I talk to others.", exTr: "Başkalarıyla konuştuğumda kıskanıyor." },
+            { id: 115, u: 1, en: "laid-back", tr: "rahat, umursamaz", exEn: "Tom is very laid-back; he never worries.", exTr: "Tom çok rahattır; hiçbir şeyi dert etmez." },
+            { id: 116, u: 1, en: "loyal", tr: "sadık", exEn: "A loyal friend never betrays you.", exTr: "Sadık bir arkadaş sana asla ihanet etmez." },
+            { id: 117, u: 1, en: "sneaky", tr: "sinsi", exEn: "Be careful, he is a sneaky person.", exTr: "Dikkatli ol, o sinsi biridir." },
+            { id: 118, u: 1, en: "tactful", tr: "ince düşünceli, nazik", exEn: "She is tactful and never hurts people.", exTr: "O ince düşüncelidir ve insanları asla kırmaz." },
+            { id: 119, u: 1, en: "caring", tr: "şefkatli, ilgili", exEn: "My mother is a very caring woman.", exTr: "Annem çok şefkatli bir kadındır." },
+            { id: 120, u: 1, en: "self-centered", tr: "bencil, benmerkezci", exEn: "Self-centered people only think about themselves.", exTr: "Bencil insanlar sadece kendilerini düşünür." },
+            { id: 121, u: 1, en: "apologize", tr: "özür dilemek", exEn: "You should apologize for being late.", exTr: "Geç kaldığın için özür dilemelisin." },
+            { id: 122, u: 1, en: "argue", tr: "tartışmak", exEn: "We rarely argue with each other.", exTr: "Birbirimizle nadiren tartışırız." },
+            { id: 123, u: 1, en: "buddy / mate", tr: "kanka, yakın arkadaş", exEn: "Alex is my best buddy at school.", exTr: "Alex okuldaki en iyi kankamdır." },
+            { id: 124, u: 1, en: "come over", tr: "uğramak, ziyarete gelmek", exEn: "Why don't you come over tonight?", exTr: "Bu akşam neden bize uğramıyorsun?" },
+            { id: 125, u: 1, en: "excuse", tr: "bahane, mazeret", exEn: "He always makes up an excuse.", exTr: "O her zaman bir bahane uydurur." },
+            { id: 126, u: 1, en: "have a lot in common", tr: "çok ortak noktası olmak", exEn: "We have a lot in common, so we get on well.", exTr: "Çok ortak noktamız var, bu yüzden iyi anlaşırız." },
+            { id: 127, u: 1, en: "keep a secret", tr: "sır tutmak", exEn: "I trust her because she can keep a secret.", exTr: "Ona güvenirim çünkü sır tutabilir." },
+            { id: 128, u: 1, en: "slumber party", tr: "pijama partisi", exEn: "We are having a slumber party on Saturday.", exTr: "Cumartesi günü pijama partisi yapıyoruz." },
+            { id: 129, u: 1, en: "reunion", tr: "yeniden bir araya gelme", exEn: "Our class reunion is next Sunday.", exTr: "Sınıf buluşmamız gelecek Pazar." },
+            { id: 130, u: 1, en: "awesome", tr: "harika, müthiş", exEn: "That sounds awesome!", exTr: "Kulağa harika geliyor!" },
+            { id: 131, u: 1, en: "attend / join", tr: "katılmak", exEn: "Are you going to attend the concert?", exTr: "Konsere katılacak mısın?" },
+            { id: 132, u: 1, en: "fair", tr: "adil, dürüst", exEn: "Our teacher is always fair to everyone.", exTr: "Öğretmenimiz herkese karşı her zaman adildir." },
+            { id: 133, u: 1, en: "bad-tempered", tr: "huysuz, aksi", exEn: "He gets bad-tempered when he is hungry.", exTr: "Acıktığında huysuzlaşır." },
+            { id: 134, u: 1, en: "determined", tr: "kararlı", exEn: "She is determined to pass the exam.", exTr: "Sınavı geçmeye kararlı." },
+            { id: 135, u: 1, en: "understanding", tr: "anlayışlı", exEn: "Thank you for being so understanding.", exTr: "Bu kadar anlayışlı olduğun için teşekkürler." },
+
+            // --- UNIT 2: TEEN LIFE ---
+            { id: 201, u: 2, en: "can't stand", tr: "katlanamamak, tahammül edememek", exEn: "I can't stand listening to heavy metal.", exTr: "Heavy metal dinlemeye tahammül edemiyorum." },
+            { id: 202, u: 2, en: "fond of", tr: "düşkün olmak, çok sevmek", exEn: "My sister is very fond of reading books.", exTr: "Kız kardeşim kitap okumaya çok düşkündür." },
+            { id: 203, u: 2, en: "keen on", tr: "hevesli, meraklı olmak", exEn: "He is keen on playing basketball.", exTr: "Basketbol oynamaya çok meraklıdır." },
+            { id: 204, u: 2, en: "crazy about", tr: "delisi olmak, çok sevmek", exEn: "Teens are crazy about social media.", exTr: "Gençler sosyal medyanın delisi." },
+            { id: 205, u: 2, en: "casual", tr: "gündelik, rahat (kıyafet)", exEn: "I prefer wearing casual clothes at weekends.", exTr: "Hafta sonları rahat kıyafetler giymeyi tercih ederim." },
+            { id: 206, u: 2, en: "trendy / fashionable", tr: "modaya uygun, trend", exEn: "She always buys trendy outfits.", exTr: "O her zaman modaya uygun kıyafetler alır." },
+            { id: 207, u: 2, en: "ridiculous", tr: "saçma, gülünç", exEn: "I think that hat looks ridiculous.", exTr: "Bence o şapka saçma görünüyor." },
+            { id: 208, u: 2, en: "unbearable", tr: "katlanılmaz, dayanılmaz", exEn: "The noise in the city is unbearable.", exTr: "Şehirdeki gürültü dayanılmaz." },
+            { id: 209, u: 2, en: "terrific", tr: "müthiş, harika", exEn: "You did a terrific job!", exTr: "Müthiş bir iş çıkardın!" },
+            { id: 210, u: 2, en: "impressive", tr: "etkileyici", exEn: "The concert was really impressive.", exTr: "Konser gerçekten etkileyiciydi." },
+            { id: 211, u: 2, en: "snob", tr: "züppe, kendini beğenmiş", exEn: "He acts like a snob around new people.", exTr: "Yeni insanların yanında züppe gibi davranıyor." },
+            { id: 212, u: 2, en: "archery", tr: "okçuluk", exEn: "Mete Gazoz is famous for archery.", exTr: "Mete Gazoz okçuluk ile ünlüdür." },
+            { id: 213, u: 2, en: "trekking", tr: "doğa yürüyüşü", exEn: "We go trekking in the forest every Sunday.", exTr: "Her Pazar ormanda doğa yürüyüşüne gideriz." },
+            { id: 214, u: 2, en: "compass", tr: "pusula", exEn: "You need a compass when you go camping.", exTr: "Kampa giderken bir pusulaya ihtiyacın vardır." },
+            { id: 215, u: 2, en: "tent", tr: "çadır", exEn: "We pitched our tent near the lake.", exTr: "Çadırımızı gölün yakınına kurduk." },
+            { id: 216, u: 2, en: "torch / flashlight", tr: "el feneri", exEn: "Don't forget to take a torch for the night.", exTr: "Gece için el feneri almayı unutma." },
+            { id: 217, u: 2, en: "pocketknife", tr: "çakı", exEn: "A pocketknife is very useful in nature.", exTr: "Çakı doğada çok kullanışlıdır." },
+            { id: 218, u: 2, en: "rope", tr: "ip, halat", exEn: "We tied the boat with a thick rope.", exTr: "Tekneyi kalın bir iple bağladık." },
+            { id: 219, u: 2, en: "equipment", tr: "ekipman, malzeme", exEn: "Check your equipment before climbing.", exTr: "Tırmanmadan önce ekipmanını kontrol et." },
+            { id: 220, u: 2, en: "recommend / suggest", tr: "tavsiye etmek, önermek", exEn: "Can you recommend a good sci-fi book?", exTr: "İyi bir bilim kurgu kitabı tavsiye edebilir misin?" },
+            { id: 221, u: 2, en: "prefer", tr: "tercih etmek", exEn: "I prefer tea to coffee.", exTr: "Çayı kahveye tercih ederim." },
+            { id: 222, u: 2, en: "ordinary", tr: "sıradan", exEn: "It was just an ordinary day.", exTr: "Sadece sıradan bir gündü." },
+            { id: 223, u: 2, en: "regularly", tr: "düzenli olarak", exEn: "You should exercise regularly.", exTr: "Düzenli olarak egzersiz yapmalısın." },
+            { id: 224, u: 2, en: "respectful", tr: "saygılı", exEn: "Students should be respectful to teachers.", exTr: "Öğrenciler öğretmenlere saygılı olmalıdır." },
+            { id: 225, u: 2, en: "band", tr: "müzik grubu", exEn: "They formed a rock band at high school.", exTr: "Lisede bir rock grubu kurdular." },
+            { id: 226, u: 2, en: "gain", tr: "kazanmak, elde etmek", exEn: "Reading helps you gain new knowledge.", exTr: "Okumak yeni bilgiler kazanmana yardımcı olur." },
+            { id: 227, u: 2, en: "teenager / teen", tr: "ergen, genç", exEn: "Most teenagers enjoy spending time online.", exTr: "Çoğu genç internette vakit geçirmekten hoşlanır." },
+            { id: 228, u: 2, en: "energetic", tr: "enerjik", exEn: "Pop music makes me feel energetic.", exTr: "Pop müzik kendimi enerjik hissettiriyor." },
+            { id: 229, u: 2, en: "relaxing", tr: "rahatlatıcı", exEn: "Classical music is very relaxing.", exTr: "Klasik müzik çok rahatlatıcıdır." },
+            { id: 230, u: 2, en: "countryside", tr: "kırsal kesim", exEn: "My grandparents live in the countryside.", exTr: "Büyükannemler kırsal kesimde yaşıyor." },
+
+            // --- UNIT 3: IN THE KITCHEN ---
+            { id: 301, u: 3, en: "boil", tr: "haşlamak, kaynatmak", exEn: "Boil the potatoes for twenty minutes.", exTr: "Patatesleri yirmi dakika haşlayın." },
+            { id: 302, u: 3, en: "fry", tr: "yağda kızartmak", exEn: "Heat the oil and fry the fish.", exTr: "Yağı ısıtın ve balığı kızartın." },
+            { id: 303, u: 3, en: "bake", tr: "fırında pişirmek", exEn: "Bake the cake at 180 degrees.", exTr: "Keki 180 derecede fırında pişirin." },
+            { id: 304, u: 3, en: "roast", tr: "fırında kızartmak / kavurmak", exEn: "We usually roast chicken on Sundays.", exTr: "Pazar günleri genellikle tavuk kızartırız." },
+            { id: 305, u: 3, en: "grill", tr: "ızgara yapmak", exEn: "My dad loves grilling meat in the garden.", exTr: "Babam bahçede et ızgara yapmayı sever." },
+            { id: 306, u: 3, en: "steam", tr: "buharda pişirmek", exEn: "Steaming vegetables is very healthy.", exTr: "Sebzeleri buharda pişirmek çok sağlıklıdır." },
+            { id: 307, u: 3, en: "chop", tr: "doğramak", exEn: "Chop the onions into small pieces.", exTr: "Soğanları küçük parçalar halinde doğrayın." },
+            { id: 308, u: 3, en: "dice", tr: "küp küp doğramak", exEn: "Dice the carrots and tomatoes.", exTr: "Havuçları ve domatesleri küp küp doğrayın." },
+            { id: 309, u: 3, en: "slice", tr: "dilimlemek, dilim", exEn: "Can you slice the bread, please?", exTr: "Ekmeği dilimleyebilir misin lütfen?" },
+            { id: 310, u: 3, en: "peel", tr: "kabuğunu soymak", exEn: "Peel the apples before eating.", exTr: "Elmaları yemeden önce kabuğunu soy." },
+            { id: 311, u: 3, en: "grate", tr: "rendelemek", exEn: "Grate some cheese over the pasta.", exTr: "Makarnanın üzerine biraz peynir rendeleyin." },
+            { id: 312, u: 3, en: "mash", tr: "püre yapmak, ezmek", exEn: "Mash the boiled potatoes with butter.", exTr: "Haşlanmış patatesleri tereyağı ile ezin." },
+            { id: 313, u: 3, en: "knead", tr: "yoğurmak", exEn: "Knead the dough for five minutes.", exTr: "Hamuru beş dakika yoğurun." },
+            { id: 314, u: 3, en: "whisk", tr: "çırpmak", exEn: "Whisk the eggs and sugar together.", exTr: "Yumurtaları ve şekeri birlikte çırpın." },
+            { id: 315, u: 3, en: "stir", tr: "karıştırmak (kaşıkla)", exEn: "Stir the soup continuously.", exTr: "Çorbayı sürekli karıştırın." },
+            { id: 316, u: 3, en: "pour", tr: "dökmek", exEn: "Pour the milk into the bowl.", exTr: "Sütü kaseye dökün." },
+            { id: 317, u: 3, en: "drain", tr: "süzmek", exEn: "Drain the pasta using a strainer.", exTr: "Süzgeç kullanarak makarnayı süzün." },
+            { id: 318, u: 3, en: "sprinkle", tr: "serpmek", exEn: "Sprinkle some salt and pepper.", exTr: "Biraz tuz ve karabiber serpin." },
+            { id: 319, u: 3, en: "squeeze", tr: "sıkmak (limon vb.)", exEn: "Squeeze half a lemon into the salad.", exTr: "Salatanın içine yarım limon sıkın." },
+            { id: 320, u: 3, en: "spread", tr: "sürmek, yaymak", exEn: "Spread butter on the toast.", exTr: "Kızarmış ekmeğin üzerine tereyağı sür." },
+            { id: 321, u: 3, en: "ingredient", tr: "malzeme, içindekiler", exEn: "Prepare all the ingredients before cooking.", exTr: "Pişirmeden önce tüm malzemeleri hazırlayın." },
+            { id: 322, u: 3, en: "recipe", tr: "yemek tarifi", exEn: "This is my grandmother's secret recipe.", exTr: "Bu büyükannemin gizli yemek tarifi." },
+            { id: 323, u: 3, en: "cuisine", tr: "mutfak kültürü", exEn: "Turkish cuisine is famous all over the world.", exTr: "Türk mutfağı tüm dünyada ünlüdür." },
+            { id: 324, u: 3, en: "sour", tr: "ekşi", exEn: "Lemons taste very sour.", exTr: "Limonların tadı çok ekşidir." },
+            { id: 325, u: 3, en: "spicy", tr: "baharatlı, acılı", exEn: "I don't like spicy food.", exTr: "Acılı yiyecekleri sevmem." },
+            { id: 326, u: 3, en: "bitter", tr: "acı (kahve/bitter çikolata)", exEn: "Dark chocolate is a bit bitter.", exTr: "Bitter çikolata biraz acıdır." },
+            { id: 327, u: 3, en: "greasy / fatty", tr: "yağlı", exEn: "Fast food is usually too greasy.", exTr: "Fast food genellikle çok yağlıdır." },
+            { id: 328, u: 3, en: "dough", tr: "hamur", exEn: "Roll the dough into a circle.", exTr: "Hamuru daire şeklinde açın." },
+            { id: 329, u: 3, en: "preheat", tr: "önceden ısıtmak", exEn: "Preheat the oven to 200°C.", exTr: "Fırını önceden 200 dereceye ısıtın." },
+            { id: 330, u: 3, en: "rinse", tr: "durulamak, yıkamak", exEn: "Rinse the rice under cold water.", exTr: "Pirinci soğuk suyun altında yıkayın." },
+            { id: 331, u: 3, en: "strainer", tr: "süzgeç", exEn: "Put the vegetables in a strainer.", exTr: "Sebzeleri süzgece koyun." },
+            { id: 332, u: 3, en: "baking tray", tr: "fırın tepsisi", exEn: "Place the cookies on a baking tray.", exTr: "Kurabiyeleri fırın tepsisine dizin." },
+            { id: 333, u: 3, en: "pinch", tr: "bir tutam", exEn: "Add a pinch of salt.", exTr: "Bir tutam tuz ekleyin." },
+            { id: 334, u: 3, en: "crack", tr: "kırmak (yumurta)", exEn: "Crack two eggs into the bowl.", exTr: "Kasenin içine iki yumurta kırın." },
+            { id: 335, u: 3, en: "crush", tr: "ezmek", exEn: "Crush the garlic before adding it.", exTr: "Sarımsağı eklemeden önce ezin." },
+
+            // --- UNIT 4: ON THE PHONE ---
+            { id: 401, u: 4, en: "hang on / hold on", tr: "hatta beklemek", exEn: "Hold on a minute, I'll get him.", exTr: "Bir dakika hatta bekleyin, onu çağıracağım." },
+            { id: 402, u: 4, en: "hang up", tr: "telefonu kapatmak", exEn: "Don't hang up, I have something to tell you.", exTr: "Telefonu kapatma, sana söyleyecek bir şeyim var." },
+            { id: 403, u: 4, en: "put through", tr: "telefonu bağlamak", exEn: "Could you put me through to the manager?", exTr: "Beni müdüre bağlayabilir misiniz?" },
+            { id: 404, u: 4, en: "pick up / answer", tr: "telefonu açmak, cevaplamak", exEn: "I called him twice, but he didn't pick up.", exTr: "Onu iki kez aradım ama telefonu açmadı." },
+            { id: 405, u: 4, en: "available", tr: "müsait, uygun", exEn: "I'm sorry, Mr. Brown is not available right now.", exTr: "Üzgünüm, Bay Brown şu an müsait değil." },
+            { id: 406, u: 4, en: "engaged / busy", tr: "meşgul (hat)", exEn: "The line is engaged. I'll call back later.", exTr: "Hat meşgul. Daha sonra geri arayacağım." },
+            { id: 407, u: 4, en: "dial", tr: "numara tuşlamak", exEn: "Dial 112 in case of an emergency.", exTr: "Acil bir durumda 112'yi tuşlayın." },
+            { id: 408, u: 4, en: "leave a message", tr: "mesaj bırakmak", exEn: "Would you like to leave a message?", exTr: "Mesaj bırakmak ister misiniz?" },
+            { id: 409, u: 4, en: "keep in touch / get in touch", tr: "iletişim kurmak / sürdürmek", exEn: "Let's keep in touch via email.", exTr: "E-posta yoluyla iletişimde kalalım." },
+            { id: 410, u: 4, en: "appointment", tr: "randevu", exEn: "I have a dentist appointment at 3 pm.", exTr: "Saat 3'te dişçi randevum var." },
+            { id: 411, u: 4, en: "book / reserve", tr: "yer ayırtmak, rezervasyon yapmak", exEn: "I'd like to book a flight ticket to London.", exTr: "Londra'ya bir uçak bileti ayırtmak istiyorum." },
+            { id: 412, u: 4, en: "confirm", tr: "onaylamak", exEn: "Please call to confirm your reservation.", exTr: "Rezervasyonunuzu onaylamak için lütfen arayın." },
+            { id: 413, u: 4, en: "bad line", tr: "kötü hat (ses kesilmesi)", exEn: "It's a bad line, I can't hear you well.", exTr: "Hat kötü, seni iyi duyamıyorum." },
+            { id: 414, u: 4, en: "extension", tr: "dahili numara", exEn: "Please dial extension 204.", exTr: "Lütfen dahili 204'ü tuşlayın." },
+            { id: 415, u: 4, en: "call back", tr: "geri aramak", exEn: "Can you tell him to call me back?", exTr: "Ona beni geri aramasını söyleyebilir misiniz?" },
+            { id: 416, u: 4, en: "customer service", tr: "müşteri hizmetleri", exEn: "I called customer service about the broken TV.", exTr: "Bozuk televizyon için müşteri hizmetlerini aradım." },
+            { id: 417, u: 4, en: "deliver", tr: "teslim etmek", exEn: "They will deliver the package tomorrow.", exTr: "Paketi yarın teslim edecekler." },
+            { id: 418, u: 4, en: "disturb", tr: "rahatsız etmek", exEn: "Sorry to disturb you at this hour.", exTr: "Bu saatte rahatsız ettiğim için üzgünüm." },
+            { id: 419, u: 4, en: "embarrassed", tr: "utanmış, mahcup", exEn: "I felt embarrassed when I dialed the wrong number.", exTr: "Yanlış numarayı çevirince mahcup oldum." },
+            { id: 420, u: 4, en: "urgent", tr: "acil", exEn: "Please call me back, it's urgent!", exTr: "Lütfen beni geri ara, acil!" },
+            { id: 421, u: 4, en: "communicate", tr: "iletişim kurmak", exEn: "Smartphones help us communicate easily.", exTr: "Akıllı telefonlar kolayca iletişim kurmamızı sağlar." },
+            { id: 422, u: 4, en: "face-to-face", tr: "yüz yüze", exEn: "I prefer talking face-to-face.", exTr: "Yüz yüze konuşmayı tercih ederim." },
+            { id: 423, u: 4, en: "memo", tr: "kısa not", exEn: "She left a memo on my desk.", exTr: "Masamın üzerine kısa bir not bıraktı." },
+            { id: 424, u: 4, en: "donate", tr: "bağış yapmak", exEn: "We can donate money to charities via SMS.", exTr: "SMS yoluyla hayır kurumlarına bağış yapabiliriz." },
+            { id: 425, u: 4, en: "addicted", tr: "bağımlı", exEn: "Many young people are addicted to smartphones.", exTr: "Birçok genç akıllı telefonlara bağımlı." },
+
+            // --- UNIT 5: THE INTERNET ---
+            { id: 501, u: 5, en: "attachment", tr: "ek, eklenti (e-posta)", exEn: "Don't open attachments from strangers.", exTr: "Yabancılardan gelen eklentileri açmayın." },
+            { id: 502, u: 5, en: "browse", tr: "internette gezinmek", exEn: "I usually browse the news in the morning.", exTr: "Sabahları genellikle haberlere göz atarım." },
+            { id: 503, u: 5, en: "browser", tr: "tarayıcı", exEn: "Chrome and Safari are popular web browsers.", exTr: "Chrome ve Safari popüler web tarayıcılarıdır." },
+            { id: 504, u: 5, en: "download", tr: "indirmek", exEn: "You can download this app for free.", exTr: "Bu uygulamayı ücretsiz indirebilirsin." },
+            { id: 505, u: 5, en: "upload", tr: "yüklemek (internete)", exEn: "She uploaded her holiday photos to Instagram.", exTr: "Tatil fotoğraflarını Instagram'a yükledi." },
+            { id: 506, u: 5, en: "log in / sign in", tr: "oturum açmak, giriş yapmak", exEn: "Enter your password to log in.", exTr: "Giriş yapmak için şifrenizi girin." },
+            { id: 507, u: 5, en: "log out / log off", tr: "oturumu kapatmak, çıkış yapmak", exEn: "Always log out on public computers.", exTr: "Ortak bilgisayarlarda her zaman çıkış yapın." },
+            { id: 508, u: 5, en: "register / sign up", tr: "kayıt olmak", exEn: "You need to sign up to use this website.", exTr: "Bu siteyi kullanmak için kayıt olmalısın." },
+            { id: 509, u: 5, en: "password", tr: "şifre", exEn: "Never share your password with anyone.", exTr: "Şifreni asla kimseyle paylaşma." },
+            { id: 510, u: 5, en: "account", tr: "hesap", exEn: "I created a new email account.", exTr: "Yeni bir e-posta hesabı oluşturdum." },
+            { id: 511, u: 5, en: "connection", tr: "bağlantı", exEn: "There is a problem with my Internet connection.", exTr: "İnternet bağlantımda bir sorun var." },
+            { id: 512, u: 5, en: "avoid", tr: "kaçınmak, uzak durmak", exEn: "Avoid sharing personal info online.", exTr: "İnternette kişisel bilgi paylaşmaktan kaçının." },
+            { id: 513, u: 5, en: "stranger", tr: "yabancı", exEn: "Don't accept friend requests from strangers.", exTr: "Yabancılardan gelen arkadaşlık isteklerini kabul etme." },
+            { id: 514, u: 5, en: "subscribe", tr: "abone olmak", exEn: "Subscribe to our channel for more videos.", exTr: "Daha fazla video için kanalımıza abone olun." },
+            { id: 515, u: 5, en: "comment", tr: "yorum, yorum yapmak", exEn: "He wrote a nice comment under my post.", exTr: "Gönderimin altına güzel bir yorum yazdı." },
+            { id: 516, u: 5, en: "confirm", tr: "onaylamak", exEn: "Click the link to confirm your account.", exTr: "Hesabınızı onaylamak için bağlantıya tıklayın." },
+            { id: 517, u: 5, en: "search engine", tr: "arama motoru", exEn: "Google is the most famous search engine.", exTr: "Google en ünlü arama motorudur." },
+            { id: 518, u: 5, en: "delete", tr: "silmek", exEn: "I accidentally deleted the file.", exTr: "Dosyayı yanlışlıkla sildim." },
+            { id: 519, u: 5, en: "device", tr: "cihaz, alet", exEn: "Tablets and phones are smart devices.", exTr: "Tabletler ve telefonlar akıllı cihazlardır." },
+            { id: 520, u: 5, en: "harmful", tr: "zararlı", exEn: "Spending too much time online is harmful.", exTr: "İnternette çok fazla zaman geçirmek zararlıdır." },
+            { id: 521, u: 5, en: "useful", tr: "faydalı, kullanışlı", exEn: "The Internet is very useful for research.", exTr: "İnternet araştırma yapmak için çok faydalıdır." },
+            { id: 522, u: 5, en: "ignore", tr: "görmezden gelmek", exEn: "Ignore spam emails and delete them.", exTr: "İstenmeyen e-postaları görmezden gel ve sil." },
+            { id: 523, u: 5, en: "netiquette", tr: "internet görgü kuralları", exEn: "Respecting others online is part of netiquette.", exTr: "İnternette başkalarına saygı duymak görgü kurallarının parçasıdır." },
+            { id: 524, u: 5, en: "via", tr: "aracılığıyla, yoluyla", exEn: "We sent the documents via email.", exTr: "Belgeleri e-posta aracılığıyla gönderdik." },
+            { id: 525, u: 5, en: "purpose", tr: "amaç", exEn: "For what purpose do you use the Internet?", exTr: "İnterneti hangi amaçla kullanıyorsun?" },
+
+            // --- UNIT 6: ADVENTURES ---
+            { id: 601, u: 6, en: "challenging", tr: "zorlayıcı, mücadele gerektiren", exEn: "Rock climbing is a very challenging sport.", exTr: "Kaya tırmanışı çok zorlayıcı bir spordur." },
+            { id: 602, u: 6, en: "thrilling", tr: "heyecan verici, nefes kesici", exEn: "Skydiving was the most thrilling experience.", exTr: "Serbest paraşüt en heyecan verici deneyimdi." },
+            { id: 603, u: 6, en: "fascinating", tr: "büyüleyici", exEn: "The view from the top was fascinating.", exTr: "Zirveden manzara büyüleyiciydi." },
+            { id: 604, u: 6, en: "frightening", tr: "korkutucu", exEn: "Caving can be frightening in the dark.", exTr: "Mağaracılık karanlıkta korkutucu olabilir." },
+            { id: 605, u: 6, en: "disappointing", tr: "hayal kırıklığı yaratan", exEn: "The weather was bad, so the trip was disappointing.", exTr: "Hava kötüydü, bu yüzden gezi hayal kırıklığı yarattı." },
+            { id: 606, u: 6, en: "amusing / entertaining", tr: "eğlenceli", exEn: "Rafting with friends is very amusing.", exTr: "Arkadaşlarla rafting yapmak çok eğlencelidir." },
+            { id: 607, u: 6, en: "courage", tr: "cesaret", exEn: "You need a lot of courage to do bungee jumping.", exTr: "Bungee jumping yapmak için çok cesarete ihtiyacın var." },
+            { id: 608, u: 6, en: "brave", tr: "cesur", exEn: "Only brave people try base jumping.", exTr: "Sadece cesur insanlar base jumping dener." },
+            { id: 609, u: 6, en: "helmet", tr: "kask", exEn: "Always wear a helmet when riding a bike.", exTr: "Bisiklet sürerken her zaman kask takın." },
+            { id: 610, u: 6, en: "goggles", tr: "koruyucu gözlük", exEn: "Skiers wear goggles to protect their eyes.", exTr: "Kayakçılar gözlerini korumak için gözlük takar." },
+            { id: 611, u: 6, en: "knee pads", tr: "dizlik", exEn: "Wear knee pads when skateboarding.", exTr: "Kaykay yaparken dizlik takın." },
+            { id: 612, u: 6, en: "paddle", tr: "kürek", exEn: "Hold the paddle tightly in the canoe.", exTr: "Kanoda küreği sıkıca tutun." },
+            { id: 613, u: 6, en: "paragliding", tr: "yamaç paraşütü", exEn: "Ölüdeniz is famous for paragliding.", exTr: "Ölüdeniz yamaç paraşütü ile ünlüdür." },
+            { id: 614, u: 6, en: "hang-gliding", tr: "yelken kanat sporu", exEn: "Hang-gliding makes you feel like a bird.", exTr: "Yelken kanat sporu kuş gibi hissettirir." },
+            { id: 615, u: 6, en: "scuba diving", tr: "tüplü dalış", exEn: "I love exploring underwater life by scuba diving.", exTr: "Tüplü dalış yaparak su altı yaşamını keşfetmeyi severim." },
+            { id: 616, u: 6, en: "caving", tr: "mağaracılık", exEn: "Caving requires a strong flashlight.", exTr: "Mağaracılık güçlü bir el feneri gerektirir." },
+            { id: 617, u: 6, en: "experience", tr: "deneyim, tecrübe", exEn: "It was an unforgettable experience.", exTr: "Unutulmaz bir deneyimdi." },
+            { id: 618, u: 6, en: "instructor", tr: "eğitmen", exEn: "Listen to your instructor carefully.", exTr: "Eğitmenini dikkatlice dinle." },
+            { id: 619, u: 6, en: "safety / safe", tr: "güvenlik / güvenli", exEn: "Safety comes first in extreme sports.", exTr: "Ekstrem sporlarda güvenlik önce gelir." },
+            { id: 620, u: 6, en: "take a risk", tr: "risk almak", exEn: "Adrenaline seekers love taking risks.", exTr: "Adrenalin tutkunları risk almayı sever." },
+            { id: 621, u: 6, en: "would rather", tr: "tercih etmek", exEn: "I would rather go rafting than climbing.", exTr: "Rafting yapmayı tırmanmaya tercih ederim." },
+            { id: 622, u: 6, en: "view / scenery", tr: "manzara", exEn: "The scenery from the mountain was amazing.", exTr: "Dağdan manzara muhteşemdi." },
+            { id: 623, u: 6, en: "mysterious", tr: "gizemli", exEn: "Exploring mysterious caves is exciting.", exTr: "Gizemli mağaraları keşfetmek heyecan vericidir." },
+            { id: 624, u: 6, en: "freedom", tr: "özgürlük", exEn: "Flying gives a great sense of freedom.", exTr: "Uçmak harika bir özgürlük hissi verir." },
+            { id: 625, u: 6, en: "require", tr: "gerektirmek", exEn: "This sport requires special training.", exTr: "Bu spor özel eğitim gerektirir." },
+
+            // --- UNIT 7: TOURISM ---
+            { id: 701, u: 7, en: "accommodation", tr: "konaklama", exEn: "The price includes flights and accommodation.", exTr: "Fiyata uçuşlar ve konaklama dahildir." },
+            { id: 702, u: 7, en: "all-inclusive", tr: "her şey dahil", exEn: "We stayed at an all-inclusive hotel in Antalya.", exTr: "Antalya'da her şey dahil bir otelde kaldık." },
+            { id: 703, u: 7, en: "bed and breakfast", tr: "oda kahvaltı", exEn: "They prefer bed and breakfast guesthouses.", exTr: "Oda kahvaltı pansiyonları tercih ediyorlar." },
+            { id: 704, u: 7, en: "ancient", tr: "antik, çok eski", exEn: "Ephesus is a famous ancient city.", exTr: "Efes ünlü bir antik kenttir." },
+            { id: 705, u: 7, en: "architecture", tr: "mimari", exEn: "Istanbul has magnificent architecture.", exTr: "İstanbul muhteşem bir mimariye sahiptir." },
+            { id: 706, u: 7, en: "attraction", tr: "turistik yer, cazibe merkezi", exEn: "Topkapı Palace is a major tourist attraction.", exTr: "Topkapı Sarayı önemli bir turistik yerdir." },
+            { id: 707, u: 7, en: "destination", tr: "gidilecek yer, varış yeri", exEn: "Cappadocia is a popular holiday destination.", exTr: "Kapadokya popüler bir tatil yeridir." },
+            { id: 708, u: 7, en: "historic / historical", tr: "tarihi", exEn: "I love visiting historic sites.", exTr: "Tarihi yerleri ziyaret etmeyi severim." },
+            { id: 709, u: 7, en: "hospitable", tr: "misafirperver", exEn: "Turkish people are very hospitable.", exTr: "Türk insanı çok misafirperverdir." },
+            { id: 710, u: 7, en: "landmark", tr: "simge yapı", exEn: "The Eiffel Tower is the landmark of Paris.", exTr: "Eyfel Kulesi Paris'in simge yapısıdır." },
+            { id: 711, u: 7, en: "magnificent", tr: "muhteşem, görkemli", exEn: "The view of the Bosphorus is magnificent.", exTr: "Boğaz manzarası muhteşemdir." },
+            { id: 712, u: 7, en: "monument", tr: "anıt", exEn: "We visited the war monument in Çanakkale.", exTr: "Çanakkale'deki savaş anıtını ziyaret ettik." },
+            { id: 713, u: 7, en: "ruins", tr: "kalıntılar, harabeler", exEn: "Tourists walked among the Roman ruins.", exTr: "Turistler Roma kalıntıları arasında yürüdü." },
+            { id: 714, u: 7, en: "souvenir / gift", tr: "hediyelik eşya", exEn: "I bought some souvenirs for my friends.", exTr: "Arkadaşlarım için biraz hediyelik eşya aldım." },
+            { id: 715, u: 7, en: "sightseeing", tr: "turistik yerleri gezme", exEn: "We went on a sightseeing tour in Rome.", exTr: "Roma'da şehir gezisi turuna çıktık." },
+            { id: 716, u: 7, en: "climate", tr: "iklim", exEn: "The Mediterranean climate is warm and sunny.", exTr: "Akdeniz iklimi sıcak ve güneşlidir." },
+            { id: 717, u: 7, en: "cruise", tr: "gemi turu", exEn: "They went on a cruise in the Aegean Sea.", exTr: "Ege Denizi'nde gemi turuna çıktılar." },
+            { id: 718, u: 7, en: "rural", tr: "kırsal", exEn: "Life in rural areas is calm and peaceful.", exTr: "Kırsal alanlarda yaşam sakin ve huzurludur." },
+            { id: 719, u: 7, en: "urban", tr: "kentsel", exEn: "Urban life is fast and crowded.", exTr: "Kentsel yaşam hızlı ve kalabalıktır." },
+            { id: 720, u: 7, en: "preserve / protect", tr: "korumak", exEn: "We must preserve our cultural heritage.", exTr: "Kültürel mirasımızı korumalıyız." },
+            { id: 721, u: 7, en: "square", tr: "meydan", exEn: "Let's meet at the city square.", exTr: "Şehir meydanında buluşalım." },
+            { id: 722, u: 7, en: "temple", tr: "tapınak", exEn: "Göbeklitepe is the oldest known temple.", exTr: "Göbeklitepe bilinen en eski tapınaktır." },
+            { id: 723, u: 7, en: "tomb", tr: "mezar, türbe", exEn: "The king's tomb was carved into the rock.", exTr: "Kralın mezarı kayaya oyulmuştu." },
+            { id: 724, u: 7, en: "transportation", tr: "ulaşım", exEn: "Public transportation is very easy in this city.", exTr: "Bu şehirde toplu ulaşım çok kolaydır." },
+            { id: 725, u: 7, en: "unforgettable", tr: "unutulmaz", exEn: "Mardin was an unforgettable trip for us.", exTr: "Mardin bizim için unutulmaz bir geziydi." },
+
+            // --- UNIT 8: CHORES ---
+            { id: 801, u: 8, en: "chore", tr: "ev işi, günlük iş", exEn: "Sharing household chores makes life easier.", exTr: "Ev işlerini paylaşmak hayatı kolaylaştırır." },
+            { id: 802, u: 8, en: "be in charge of", tr: "sorumlu olmak", exEn: "I am in charge of taking out the garbage.", exTr: "Çöpü dışarı çıkarmaktan ben sorumluyum." },
+            { id: 803, u: 8, en: "be responsible for", tr: "sorumlu olmak", exEn: "She is responsible for watering the plants.", exTr: "Bitkileri sulamaktan o sorumludur." },
+            { id: 804, u: 8, en: "do the laundry", tr: "çamaşır yıkamak", exEn: "My mother does the laundry on Saturdays.", exTr: "Annem Cumartesi günleri çamaşır yıkar." },
+            { id: 805, u: 8, en: "do the ironing", tr: "ütü yapmak", exEn: "I hate doing the ironing.", exTr: "Ütü yapmaktan nefret ederim." },
+            { id: 806, u: 8, en: "do the grocery shopping", tr: "market alışverişi yapmak", exEn: "My dad does the grocery shopping every week.", exTr: "Babam her hafta market alışverişi yapar." },
+            { id: 807, u: 8, en: "dust the furniture", tr: "mobilyaların tozunu almak", exEn: "It's my turn to dust the furniture.", exTr: "Mobilyaların tozunu alma sırası bende." },
+            { id: 808, u: 8, en: "empty the dishwasher", tr: "bulaşık makinesini boşaltmak", exEn: "Can you empty the dishwasher, please?", exTr: "Bulaşık makinesini boşaltabilir misin lütfen?" },
+            { id: 809, u: 8, en: "load the dishwasher", tr: "bulaşık makinesini doldurmak", exEn: "After dinner, we load the dishwasher.", exTr: "Akşam yemeğinden sonra bulaşık makinesini doldururuz." },
+            { id: 810, u: 8, en: "mop the floor", tr: "yeri paspaslamak", exEn: "First vacuum the carpet, then mop the floor.", exTr: "Önce halıyı süpür, sonra yeri paspasla." },
+            { id: 811, u: 8, en: "vacuum the floor", tr: "yeri elektrikli süpürgeyle süpürmek", exEn: "I vacuum the living room every weekend.", exTr: "Her hafta sonu oturma odasını süpürürüm." },
+            { id: 812, u: 8, en: "mow the lawn", tr: "çimleri biçmek", exEn: "My brother mows the lawn in summer.", exTr: "Ağabeyim yazın çimleri biçer." },
+            { id: 813, u: 8, en: "set the table", tr: "sofrayı kurmak", exEn: "Kids help set the table before dinner.", exTr: "Çocuklar yemekten önce sofrayı kurmaya yardım eder." },
+            { id: 814, u: 8, en: "take out the garbage / trash", tr: "çöpü dışarı çıkarmak", exEn: "Don't forget to take out the trash.", exTr: "Çöpü dışarı çıkarmayı unutma." },
+            { id: 815, u: 8, en: "tidy up", tr: "toparlamak, düzenlemek", exEn: "Tidy up your room before going out.", exTr: "Dışarı çıkmadan önce odanı toparla." },
+            { id: 816, u: 8, en: "neat / tidy", tr: "düzenli, tertipli", exEn: "Her desk is always neat and clean.", exTr: "Masası her zaman düzenli ve temizdir." },
+            { id: 817, u: 8, en: "messy", tr: "dağınık", exEn: "Your bedroom is so messy!", exTr: "Yatak odan çok dağınık!" },
+            { id: 818, u: 8, en: "obey / follow the rules", tr: "kurallara uymak", exEn: "Everyone must obey the school rules.", exTr: "Herkes okul kurallarına uymalıdır." },
+            { id: 819, u: 8, en: "obligation / duty", tr: "zorunluluk / görev", exEn: "Helping parents is our duty.", exTr: "Ebeveynlere yardım etmek görevimizdir." },
+            { id: 820, u: 8, en: "allowance / pocket money", tr: "harçlık", exEn: "I get weekly allowance for doing chores.", exTr: "Ev işlerini yaptığım için haftalık harçlık alırım." },
+            { id: 821, u: 8, en: "take turns", tr: "sırayla yapmak", exEn: "We take turns walking the dog.", exTr: "Köpeği yürüyüşe çıkarmayı sırayla yaparız." },
+            { id: 822, u: 8, en: "hang out the clothes", tr: "çamaşırları asmak", exEn: "I helped mom hang out the clothes.", exTr: "Anneme çamaşırları asmasında yardım ettim." },
+            { id: 823, u: 8, en: "dry the dishes", tr: "bulaşıkları kurulamak", exEn: "I wash the dishes and my sister dries them.", exTr: "Bulaşıkları ben yıkarım, kız kardeşim kurular." },
+            { id: 824, u: 8, en: "feed the pet", tr: "evcil hayvanı beslemek", exEn: "Feeding the cat is my daily task.", exTr: "Kediyi beslemek benim günlük görevimdir." },
+            { id: 825, u: 8, en: "cooperate", tr: "iş birliği yapmak", exEn: "Family members should cooperate at home.", exTr: "Aile üyeleri evde iş birliği yapmalıdır." },
+
+            // --- UNIT 9: SCIENCE ---
+            { id: 901, u: 9, en: "invent", tr: "icat etmek", exEn: "Alexander Graham Bell invented the telephone.", exTr: "Alexander Graham Bell telefonu icat etti." },
+            { id: 902, u: 9, en: "invention", tr: "icat", exEn: "The wheel is one of the greatest inventions.", exTr: "Tekerlek en büyük icatlardan biridir." },
+            { id: 903, u: 9, en: "discover", tr: "keşfetmek", exEn: "Marie Curie discovered radium.", exTr: "Marie Curie radyumu keşfetti." },
+            { id: 904, u: 9, en: "discovery", tr: "keşif", exEn: "The discovery of penicillin saved millions.", exTr: "Penisilinin keşfi milyonları kurtardı." },
+            { id: 905, u: 9, en: "achievement", tr: "başarı", exEn: "Aziz Sancar won the Nobel Prize for his achievements.", exTr: "Aziz Sancar başarılarından dolayı Nobel Ödülü kazandı." },
+            { id: 906, u: 9, en: "conduct / do an experiment", tr: "deney yapmak", exEn: "Students are doing an experiment in the lab.", exTr: "Öğrenciler laboratuvarda deney yapıyor." },
+            { id: 907, u: 9, en: "vaccine / vaccination", tr: "aşı / aşılama", exEn: "Vaccines protect us from dangerous diseases.", exTr: "Aşılar bizi tehlikeli hastalıklardan korur." },
+            { id: 908, u: 9, en: "cure", tr: "tedavi etmek, çare", exEn: "Scientists are working to cure cancer.", exTr: "Bilim insanları kanseri tedavi etmek için çalışıyor." },
+            { id: 909, u: 9, en: "diagnose", tr: "teşhis koymak", exEn: "Doctors use X-rays to diagnose broken bones.", exTr: "Doktorlar kırık kemikleri teşhis etmek için röntgen kullanır." },
+            { id: 910, u: 9, en: "disease / illness", tr: "hastalık", exEn: "Clean water prevents many diseases.", exTr: "Temiz su birçok hastalığı önler." },
+            { id: 911, u: 9, en: "gravity", tr: "yer çekimi", exEn: "Isaac Newton discovered the law of gravity.", exTr: "Isaac Newton yer çekimi yasasını keşfetti." },
+            { id: 912, u: 9, en: "develop", tr: "geliştirmek", exEn: "Engineers developed a new solar car.", exTr: "Mühendisler yeni bir güneş enerjili araba geliştirdi." },
+            { id: 913, u: 9, en: "device", tr: "cihaz, alet", exEn: "This device measures blood pressure.", exTr: "Bu cihaz tansiyonu ölçer." },
+            { id: 914, u: 9, en: "genius", tr: "dahi", exEn: "Albert Einstein was a physics genius.", exTr: "Albert Einstein bir fizik dahisiydi." },
+            { id: 915, u: 9, en: "artificial", tr: "yapay", exEn: "Artificial intelligence is changing the world.", exTr: "Yapay zeka dünyayı değiştiriyor." },
+            { id: 916, u: 9, en: "bionic", tr: "biyonik", exEn: "She can walk again thanks to bionic legs.", exTr: "Biyonik bacaklar sayesinde tekrar yürüyebiliyor." },
+            { id: 917, u: 9, en: "cell", tr: "hücre", exEn: "We looked at plant cells under the microscope.", exTr: "Mikroskop altında bitki hücrelerine baktık." },
+            { id: 918, u: 9, en: "observe", tr: "gözlemlemek", exEn: "Astronomers observe stars with telescopes.", exTr: "Gök bilimciler teleskoplarla yıldızları gözlemler." },
+            { id: 919, u: 9, en: "sample", tr: "örnek, numune", exEn: "The scientist examined the water sample.", exTr: "Bilim insanı su numunesini inceledi." },
+            { id: 920, u: 9, en: "satellite", tr: "uydu", exEn: "Türksat is Turkey's communication satellite.", exTr: "Türksat, Türkiye'nin haberleşme uydusudur." },
+            { id: 921, u: 9, en: "printing press", tr: "matbaa", exEn: "Gutenberg invented the modern printing press.", exTr: "Gutenberg modern matbaayı icat etti." },
+            { id: 922, u: 9, en: "contribution", tr: "katkı", exEn: "He made great contributions to science.", exTr: "Bilime büyük katkılarda bulundu." },
+            { id: 923, u: 9, en: "paralyzed", tr: "felçli", exEn: "New technologies help paralyzed people move.", exTr: "Yeni teknolojiler felçli insanların hareket etmesine yardım ediyor." },
+            { id: 924, u: 9, en: "result", tr: "sonuç", exEn: "The test results were very positive.", exTr: "Test sonuçları çok olumluydu." },
+            { id: 925, u: 9, en: "succeed", tr: "başarmak", exEn: "If you work hard, you will succeed.", exTr: "Çok çalışırsan başaracaksın." },
+
+            // --- UNIT 10: NATURAL FORCES ---
+            { id: 1001, u: 10, en: "earthquake", tr: "deprem", exEn: "A strong earthquake hit the city last night.", exTr: "Dün gece şehri şiddetli bir deprem vurdu." },
+            { id: 1002, u: 10, en: "flood", tr: "sel", exEn: "Heavy rain caused a severe flood.", exTr: "Şiddetli yağmur büyük bir sele neden oldu." },
+            { id: 1003, u: 10, en: "drought", tr: "kuraklık", exEn: "Drought happens when there is no rain for a long time.", exTr: "Uzun süre yağmur yağmadığında kuraklık olur." },
+            { id: 1004, u: 10, en: "avalanche", tr: "çığ", exEn: "An avalanche blocked the mountain road.", exTr: "Çığ dağ yolunu kapattı." },
+            { id: 1005, u: 10, en: "landslide", tr: "heyelan, toprak kayması", exEn: "Planting trees helps prevent landslides.", exTr: "Ağaç dikmek heyelanları önlemeye yardımcı olur." },
+            { id: 1006, u: 10, en: "hurricane", tr: "kasırga", exEn: "The hurricane destroyed many houses on the coast.", exTr: "Kasırga kıyıdaki birçok evi yıktı." },
+            { id: 1007, u: 10, en: "tornado", tr: "hortum", exEn: "A tornado is a violent rotating windstorm.", exTr: "Hortum şiddetli dönen bir fırtınadır." },
+            { id: 1008, u: 10, en: "volcanic eruption", tr: "yanardağ patlaması", exEn: "Ash and lava came out during the volcanic eruption.", exTr: "Yanardağ patlaması sırasında kül ve lav çıktı." },
+            { id: 1009, u: 10, en: "tsunami", tr: "tsunami (dev dalga)", exEn: "An underwater earthquake can cause a tsunami.", exTr: "Su altı depremi tsunamiye yol açabilir." },
+            { id: 1010, u: 10, en: "deforestation", tr: "ormansızlaşma, ormanların yok edilmesi", exEn: "Deforestation destroys animal habitats.", exTr: "Ormansızlaşma hayvanların yaşam alanlarını yok eder." },
+            { id: 1011, u: 10, en: "global warming", tr: "küresel ısınma", exEn: "Glaciers are melting because of global warming.", exTr: "Küresel ısınma yüzünden buzullar eriyor." },
+            { id: 1012, u: 10, en: "precaution", tr: "önlem, tedbir", exEn: "We should take precautions against disasters.", exTr: "Afetlere karşı önlem almalıyız." },
+            { id: 1013, u: 10, en: "survive", tr: "hayatta kalmak", exEn: "Only a few people survived the plane crash.", exTr: "Uçak kazasından sadece birkaç kişi sağ kurtuldu." },
+            { id: 1014, u: 10, en: "survivor", tr: "hayatta kalan kişi", exEn: "Rescue teams are looking for survivors.", exTr: "Kurtarma ekipleri hayatta kalanları arıyor." },
+            { id: 1015, u: 10, en: "rescue", tr: "kurtarmak", exEn: "Firefighters rescued the family from the fire.", exTr: "İtfaiyeciler aileyi yangından kurtardı." },
+            { id: 1016, u: 10, en: "damage", tr: "hasar, zarar vermek", exEn: "The storm damaged the roof of our house.", exTr: "Fırtına evimizin çatısına zarar verdi." },
+            { id: 1017, u: 10, en: "destroy", tr: "yok etmek, yıkmak", exEn: "Forest fires destroy thousands of trees.", exTr: "Orman yangınları binlerce ağacı yok eder." },
+            { id: 1018, u: 10, en: "pollute / contaminate", tr: "kirletmek", exEn: "Factories shouldn't pollute rivers.", exTr: "Fabrikalar nehirleri kirletmemelidir." },
+            { id: 1019, u: 10, en: "recycle", tr: "geri dönüştürmek", exEn: "We must recycle paper, glass, and plastic.", exTr: "Kağıt, cam ve plastiği geri dönüştürmeliyiz." },
+            { id: 1020, u: 10, en: "shortage", tr: "kıtlık, eksiklik", exEn: "Save water to prevent future water shortages.", exTr: "Gelecekteki su kıtlığını önlemek için su tasarrufu yapın." },
+            { id: 1021, u: 10, en: "famine", tr: "kıtlık, açlık", exEn: "Long droughts can lead to famine.", exTr: "Uzun süren kuraklıklar kıtlığa yol açabilir." },
+            { id: 1022, u: 10, en: "extinction", tr: "nesli tükenme", exEn: "Many species are in danger of extinction.", exTr: "Birçok tür nesli tükenme tehlikesi altında." },
+            { id: 1023, u: 10, en: "magnitude", tr: "büyüklük (deprem)", exEn: "The earthquake had a magnitude of 6.5.", exTr: "Deprem 6.5 büyüklüğündeydi." },
+            { id: 1024, u: 10, en: "aftershock", tr: "artçı sarsıntı", exEn: "We felt several aftershocks after the main quake.", exTr: "Ana depremden sonra birkaç artçı sarsıntı hissettik." },
+            { id: 1025, u: 10, en: "eco-friendly", tr: "çevre dostu", exEn: "Use eco-friendly bags instead of plastic.", exTr: "Plastik yerine çevre dostu çantalar kullanın." }
+        ];
+
+        const UNIT_NAMES = {
+            1: "Unit 1: Friendship",
+            2: "Unit 2: Teen Life",
+            3: "Unit 3: In the Kitchen",
+            4: "Unit 4: On the Phone",
+            5: "Unit 5: The Internet",
+            6: "Unit 6: Adventures",
+            7: "Unit 7: Tourism",
+            8: "Unit 8: Chores",
+            9: "Unit 9: Science",
+            10: "Unit 10: Natural Forces"
+        };
+
+        // Durum Yönetimi (State)
+        // progressMap: { [wordId]: 'mastered' | 'struggling' }
+        let progressMap = {};
+        let activeQueue = [];
+        let isFlipped = false;
+        let currentMode = 'flashcard'; // 'flashcard' | 'quiz'
+        let currentQuizWord = null;
+        let quizLocked = false;
+
+        const STORAGE_KEY = 'lgs_ingilizce_flashcard_progress_v1';
+
+        // Sayfa Yüklendiğinde Başlat
+        window.onload = function () {
+            loadProgress();
+            buildQueue();
+            updateStatsUI();
+            renderCurrentView();
+        };
+
+        // LocalStorage'dan İlerlemeyi Yükle
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    progressMap = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Kayıt okunamadı:", e);
+                progressMap = {};
+            }
+        }
+
+        // LocalStorage'a Kaydet
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progressMap));
+            } catch (e) {
+                console.error("Kayıt yapılamadı:", e);
+            }
+        }
+
+        // Dizi Karıştırma (Fisher-Yates)
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Seçili Filtreye Göre Aktif Kuyruğu Oluştur
+        function buildQueue(includeMastered = false) {
+            const filter = document.getElementById('unitFilter').value;
+            let filtered = [];
+
+            if (filter === 'ALL') {
+                filtered = LGS_VOCABULARY.filter(w => includeMastered || progressMap[w.id] !== 'mastered');
+            } else if (filter === 'STRUGGLING') {
+                filtered = LGS_VOCABULARY.filter(w => progressMap[w.id] === 'struggling');
+            } else {
+                const unitNum = parseInt(filter, 10);
+                filtered = LGS_VOCABULARY.filter(w => w.u === unitNum && (includeMastered || progressMap[w.id] !== 'mastered'));
+            }
+
+            // Önce zorlanılan kelimeleri öne al, kalanları karıştır
+            const struggling = shuffleArray(filtered.filter(w => progressMap[w.id] === 'struggling'));
+            const others = shuffleArray(filtered.filter(w => progressMap[w.id] !== 'struggling'));
+            activeQueue = [...struggling, ...others];
+        }
+
+        // Üst İstatistikleri Güncelle
+        function updateStatsUI() {
+            const filter = document.getElementById('unitFilter').value;
+            let scopeWords = LGS_VOCABULARY;
+
+            if (filter !== 'ALL' && filter !== 'STRUGGLING') {
+                const unitNum = parseInt(filter, 10);
+                scopeWords = LGS_VOCABULARY.filter(w => w.u === unitNum);
+            }
+
+            const total = scopeWords.length;
+            const mastered = scopeWords.filter(w => progressMap[w.id] === 'mastered').length;
+            const struggling = scopeWords.filter(w => progressMap[w.id] === 'struggling').length;
+            const remaining = total - mastered;
+
+            document.getElementById('statMastered').textContent = mastered;
+            document.getElementById('statStruggling').textContent = struggling;
+            document.getElementById('statRemaining').textContent = remaining;
+
+            const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+            document.getElementById('headerSubtitle').textContent = `İlerleme: %${pct} (${mastered}/${total} kelime)`;
+        }
+
+        // Filtre Değiştiğinde
+        function handleFilterChange() {
+            buildQueue(false);
+            updateStatsUI();
+            renderCurrentView();
+        }
+
+        // Mod Değiştirme (Kelime Kartı <-> Mini Test)
+        function setMode(mode) {
+            currentMode = mode;
+            const fcBtn = document.getElementById('modeFlashcardBtn');
+            const qzBtn = document.getElementById('modeQuizBtn');
+
+            if (mode === 'flashcard') {
+                fcBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm";
+                qzBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+            } else {
+                qzBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-sm";
+                fcBtn.className = "px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+            }
+            renderCurrentView();
+        }
+
+        // Aktif Görünümü Ekrana Çiz
+        function renderCurrentView() {
+            const flashcardView = document.getElementById('flashcardView');
+            const quizView = document.getElementById('quizView');
+            const emptyView = document.getElementById('emptyStateView');
+
+            if (activeQueue.length === 0) {
+                flashcardView.classList.add('hidden');
+                quizView.classList.add('hidden');
+                emptyView.classList.remove('hidden');
+
+                const filter = document.getElementById('unitFilter').value;
+                if (filter === 'STRUGGLING') {
+                    document.getElementById('emptyStateTitle').textContent = "Zorlandığın Kelime Kalmadı!";
+                    document.getElementById('emptyStateDesc').textContent = "Harika! Şu anda tekrar etmen gereken hatalı bir kelime bulunmuyor.";
+                } else {
+                    document.getElementById('emptyStateTitle').textContent = "Tebrikler, Hepsini Öğrendin!";
+                    document.getElementById('emptyStateDesc').textContent = "Bu bölümdeki tüm kelimeleri başarıyla tamamladın. Dilersen tümünü tekrar edebilirsin.";
+                }
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+
+            if (currentMode === 'flashcard') {
+                quizView.classList.add('hidden');
+                flashcardView.classList.remove('hidden');
+                renderFlashcard();
+            } else {
+                flashcardView.classList.add('hidden');
+                quizView.classList.remove('hidden');
+                renderQuiz();
+            }
+        }
+
+        // Kelime Kartını Doldur
+        function renderFlashcard() {
+            const word = activeQueue[0];
+            isFlipped = false;
+            document.getElementById('cardInner').classList.remove('is-flipped');
+
+            document.getElementById('cardUnitBadge').textContent = UNIT_NAMES[word.u];
+            document.getElementById('frontWord').textContent = word.en;
+            document.getElementById('backWordSmall').textContent = word.en;
+            document.getElementById('backMeaning').textContent = word.tr;
+            document.getElementById('backExampleEn').textContent = `"${word.exEn}"`;
+            document.getElementById('backExampleTr').textContent = word.exTr;
+
+            const statusBadge = document.getElementById('cardStatusBadge');
+            if (progressMap[word.id] === 'struggling') {
+                statusBadge.classList.remove('hidden');
+            } else {
+                statusBadge.classList.add('hidden');
+            }
+        }
+
+        // Kartı Çevir
+        function flipCard() {
+            isFlipped = !isFlipped;
+            const inner = document.getElementById('cardInner');
+            if (isFlipped) {
+                inner.classList.add('is-flipped');
+            } else {
+                inner.classList.remove('is-flipped');
+            }
+        }
+
+        // Bildim / Bilemedim Cevabı (Akıllı Tekrar Algoritması)
+        function answerCard(known) {
+            if (activeQueue.length === 0) return;
+
+            const currentWord = activeQueue.shift();
+
+            if (known) {
+                // Öğrenildi olarak işaretle
+                progressMap[currentWord.id] = 'mastered';
+                showToast("✅ Harika! Kelime öğrenildi olarak işaretlendi.");
+            } else {
+                // Bilemedi: Zorlanılanlara ekle ve 3-5 kart sonrasına tekrar yerleştir
+                progressMap[currentWord.id] = 'struggling';
+                const insertIndex = Math.min(activeQueue.length, Math.floor(Math.random() * 3) + 3);
+                activeQueue.splice(insertIndex, 0, currentWord);
+                showToast("🔁 Tekrar listesine eklendi. Birazdan tekrar sorulacak!");
+            }
+
+            saveProgress();
+            updateStatsUI();
+            renderCurrentView();
+        }
+
+        // Mini Test (4 Şıklı Quiz) Oluştur
+        function renderQuiz() {
+            quizLocked = false;
+            currentQuizWord = activeQueue[0];
+            document.getElementById('quizUnitBadge').textContent = UNIT_NAMES[currentQuizWord.u];
+            document.getElementById('quizQuestionWord').textContent = currentQuizWord.en;
+
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.add('hidden');
+
+            // 3 yanlış şık seç
+            const wrongPool = shuffleArray(LGS_VOCABULARY.filter(w => w.id !== currentQuizWord.id));
+            const distractors = wrongPool.slice(0, 3);
+            const options = shuffleArray([currentQuizWord, ...distractors]);
+
+            const optionsContainer = document.getElementById('quizOptions');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-press w-full p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 font-bold text-base sm:text-lg text-left transition-all";
+                btn.textContent = opt.tr;
+                btn.onclick = () => handleQuizAnswer(btn, opt.id === currentQuizWord.id);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Mini Test Cevap Kontrolü
+        function handleQuizAnswer(selectedBtn, isCorrect) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            const feedbackEl = document.getElementById('quizFeedback');
+            feedbackEl.classList.remove('hidden');
+
+            const allBtns = document.getElementById('quizOptions').querySelectorAll('button');
+            allBtns.forEach(b => {
+                if (b.textContent === currentQuizWord.tr) {
+                    b.className = "w-full p-4 sm:p-5 rounded-2xl border-2 border-emerald-500 bg-emerald-100 text-emerald-900 font-extrabold text-base sm:text-lg text-left";
+                }
+            });
+
+            const word = activeQueue.shift();
+
+            if (isCorrect) {
+                progressMap[word.id] = 'mastered';
+                feedbackEl.className = "mt-6 p-4 rounded-2xl text-center font-bold text-sm sm:text-base bg-emerald-100 text-emerald-800";
+                feedbackEl.textContent = "🎉 Doğru cevap! Harika gidiyorsun.";
+            } else {
+                selectedBtn.className = "w-full p-4 sm:p-5 rounded-2xl border-2 border-rose-500 bg-rose-100 text-rose-900 font-extrabold text-base sm:text-lg text-left";
+                progressMap[word.id] = 'struggling';
+                const insertIndex = Math.min(activeQueue.length, 3);
+                activeQueue.splice(insertIndex, 0, word);
+                feedbackEl.className = "mt-6 p-4 rounded-2xl text-center font-bold text-sm sm:text-base bg-rose-100 text-rose-800";
+                feedbackEl.textContent = `❌ Yanlış! Doğrusu: "${currentQuizWord.tr}". Tekrar sorulacak.`;
+            }
+
+            saveProgress();
+            updateStatsUI();
+
+            setTimeout(() => {
+                renderCurrentView();
+            }, 1400);
+        }
+
+        // Sesli Telaffuz (Web Speech API)
+        function speakWord(event) {
+            if (event) event.stopPropagation();
+            if (activeQueue.length === 0) return;
+            speakText(activeQueue[0].en);
+        }
+
+        function speakQuizWord() {
+            if (!currentQuizWord) return;
+            speakText(currentQuizWord.en);
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Tarayıcınız sesli okumayı desteklemiyor.");
+                return;
+            }
+            window.speechSynthesis.cancel();
+            // "/" ile ayrılmış eş anlamlıların ilkini temiz oku
+            const cleanText = text.split('/')[0].trim();
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Tamamlanan Üniteyi Tekrar Çalışma
+        function practiceAllInUnit() {
+            buildQueue(true);
+            renderCurrentView();
+        }
+
+        function selectAllUnits() {
+            document.getElementById('unitFilter').value = 'ALL';
+            handleFilterChange();
+        }
+
+        // Sıfırlama Modalı Kontrolleri
+        function openResetModal() {
+            document.getElementById('resetModal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.add('hidden');
+        }
+
+        function confirmResetProgress() {
+            progressMap = {};
+            saveProgress();
+            closeResetModal();
+            buildQueue(false);
+            updateStatsUI();
+            renderCurrentView();
+            showToast("Tüm ilerleme sıfırlandı.");
+        }
+
+        // Kısa Bildirim Mesajı
+        let toastTimeout;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // Dokunmatik Kaydırma (Swipe) Desteği (Tablet için)
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const cardContainer = document.getElementById('cardContainer');
+
+        cardContainer.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        cardContainer.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 75) {
+                if (diff > 0) {
+                    answerCard(true); // Sağa kaydır: Bildim
+                } else {
+                    answerCard(false); // Sola kaydır: Bilemedim
+                }
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
+```
