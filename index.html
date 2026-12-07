@@ -12,7 +12,6 @@
     --primary-dark: #3730a3;
     --success: #10b981;
     --danger: #ef4444;
-    --warning: #f59e0b;
     --bg: #f1f5f9;
     --card: #ffffff;
     --text: #1e293b;
@@ -37,7 +36,7 @@
     padding: 8px 12px; border-radius: 8px; border: none;
     font-size: 0.9rem; font-weight: 600; cursor: pointer;
   }
-  select { background: #fff; color: var(--text); max-width: 190px; }
+  select { background: #fff; color: var(--text); max-width: 195px; }
   button.tool-btn { background: rgba(255,255,255,0.2); color: #fff; }
   button.tool-btn:active { background: rgba(255,255,255,0.35); }
   .stats-bar {
@@ -50,49 +49,104 @@
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 18px; max-width: 680px; width: 100%; margin: 0 auto;
   }
-  .card-container {
-    width: 100%; min-height: 330px; perspective: 1000px; margin-bottom: 18px;
+
+  /* 3D Flip Card Yapısı */
+  .scene {
+    width: 100%;
+    height: 390px;
+    perspective: 1200px;
+    margin-bottom: 18px;
   }
-  .card {
-    width: 100%; min-height: 330px; background: var(--card); border-radius: 20px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-    text-align: center; cursor: pointer; transition: transform 0.2s ease;
+  .card-inner {
+    width: 100%;
+    height: 100%;
     position: relative;
+    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
   }
-  .card:active { transform: scale(0.99); }
+  .card-inner.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .card-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.09);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    overflow-y: auto;
+  }
+  .card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #e0e7ff;
+  }
+
   .unit-badge {
     background: #e0e7ff; color: var(--primary-dark);
-    padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
   }
   .word-main {
-    font-size: 2.1rem; font-weight: 800; color: var(--text); margin: 16px 0 8px;
+    font-size: 2.15rem; font-weight: 800; color: var(--text); margin: 12px 0 8px;
     word-break: break-word;
   }
   .card-actions-top {
-    display: flex; gap: 10px; margin-top: 6px;
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
   }
   .icon-btn {
     background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text);
-    padding: 7px 13px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+    padding: 8px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
     cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
   }
   .icon-btn:active { background: #e2e8f0; }
+
   .hint-box {
-    margin-top: 12px; width: 100%; display: none; flex-direction: column; align-items: center;
+    margin-top: 10px; width: 100%; display: none; flex-direction: column; align-items: center;
   }
   .hint-box img {
-    max-width: 220px; max-height: 150px; border-radius: 12px;
+    max-width: 210px; max-height: 135px; border-radius: 12px;
     object-fit: cover; border: 2px solid #e2e8f0; background: #f8fafc;
   }
-  .hint-status { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-  .meaning-box {
-    margin-top: 14px; padding-top: 14px; border-top: 2px dashed #e2e8f0;
-    width: 100%; display: none;
+  .hint-status { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+  /* Arka Yüz İçeriği */
+  .back-word-small {
+    font-size: 1.1rem; font-weight: 700; color: var(--muted);
   }
-  .meaning-box.visible { display: block; }
-  .meaning-tr { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
-  .tap-hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  .meaning-tr {
+    font-size: 1.85rem; font-weight: 800; color: var(--primary); margin: 6px 0;
+  }
+  .example-box {
+    background: #eef2ff;
+    border-left: 4px solid var(--primary);
+    border-radius: 12px;
+    padding: 14px 16px;
+    width: 100%;
+    text-align: left;
+  }
+  .example-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.75rem; font-weight: 700; color: var(--primary-dark);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .example-en {
+    font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.4;
+  }
+  .example-tr {
+    font-size: 0.92rem; color: var(--muted); font-style: italic; line-height: 1.35;
+  }
+
+  .tap-hint { font-size: 0.8rem; color: var(--muted); }
   .controls {
     display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;
   }
@@ -118,10 +172,10 @@
   <div class="toolbar">
     <select id="unitSelect" onchange="changeUnit()">
       <option value="ALL">Tüm Üniteler</option>
-      <option value="REVIEW">🔁 Sadece Bilemediklerim</option>
+      <option value="REVIEW">🔁 Bilemediklerim</option>
     </select>
     <button class="tool-btn" onclick="document.getElementById('fileInput').click()">📂 TXT Yükle</button>
-    <button class="tool-btn" onclick="resetProgress()"> sıfırla</button>
+    <button class="tool-btn" onclick="resetProgress()">Sıfırla</button>
     <input type="file" id="fileInput" accept=".txt,text/plain" onchange="handleTxtUpload(event)">
   </div>
 </header>
@@ -133,28 +187,46 @@
 </div>
 
 <main>
-  <div class="card-container">
-    <div class="card" id="flashcard" onclick="toggleMeaning()">
-      <div class="unit-badge" id="cardUnit">Ünite</div>
+  <div class="scene">
+    <div class="card-inner" id="cardInner" onclick="flipCard()">
       
-      <div>
-        <div class="word-main" id="cardWord">Yükleniyor...</div>
-        <div class="card-actions-top" onclick="event.stopPropagation()">
-          <button class="icon-btn" onclick="speakWord()">🔊 Dinle</button>
-          <button class="icon-btn" id="btnHint" onclick="fetchVisualHint()">🖼️ İpucu Görseli</button>
+      <!-- ÖN YÜZ -->
+      <div class="card-face card-front">
+        <div class="unit-badge" id="cardUnit">Ünite</div>
+        
+        <div style="width:100%">
+          <div class="word-main" id="cardWord">Yükleniyor...</div>
+          <div class="card-actions-top" onclick="event.stopPropagation()">
+            <button class="icon-btn" onclick="speakText(currentWord?.en)">🔊 Dinle</button>
+            <button class="icon-btn" onclick="fetchVisualHint()">🖼️ İpucu Görseli</button>
+          </div>
+          <div class="hint-box" id="hintBox" onclick="event.stopPropagation()">
+            <img id="hintImg" src="" alt="Görsel İpucu">
+            <div class="hint-status" id="hintStatus"></div>
+          </div>
         </div>
+
+        <div class="tap-hint">Cevabı ve örnek cümleyi görmek için karta dokun ↻</div>
       </div>
 
-      <div class="hint-box" id="hintBox" onclick="event.stopPropagation()">
-        <img id="hintImg" src="" alt="Görsel İpucu">
-        <div class="hint-status" id="hintStatus"></div>
-      </div>
-
-      <div class="meaning-box" id="meaningBox">
+      <!-- ARKA YÜZ -->
+      <div class="card-face card-back">
+        <div class="back-word-small" id="backWordTitle">Word</div>
+        
         <div class="meaning-tr" id="cardMeaning">Anlamı</div>
+
+        <div class="example-box" onclick="event.stopPropagation()">
+          <div class="example-header">
+            <span>Cümle İçinde Kullanımı</span>
+            <button class="icon-btn" style="padding:4px 9px; font-size:0.78rem;" onclick="speakText(currentExampleEn)">🔊 Cümleyi Dinle</button>
+          </div>
+          <div class="example-en" id="cardExEn">Example sentence here.</div>
+          <div class="example-tr" id="cardExTr">Örnek cümle çevirisi.</div>
+        </div>
+
+        <div class="tap-hint">Ön yüze dönmek için karta dokun ↺</div>
       </div>
 
-      <div class="tap-hint" id="tapHint">Anlamını görmek için karta dokun</div>
     </div>
   </div>
 
@@ -169,136 +241,252 @@
 <script>
 const DEFAULT_WORDS = [
   // Unit 1: Friendship
-  {u:"1. Friendship", en:"accept", tr:"kabul etmek"}, {u:"1. Friendship", en:"refuse", tr:"reddetmek"},
-  {u:"1. Friendship", en:"apologize", tr:"özür dilemek"}, {u:"1. Friendship", en:"argue", tr:"tartışmak"},
-  {u:"1. Friendship", en:"arrogant", tr:"kibirli"}, {u:"1. Friendship", en:"back up", tr:"desteklemek, arka çıkmak"},
-  {u:"1. Friendship", en:"buddy", tr:"kanka, yakın arkadaş"}, {u:"1. Friendship", en:"caring", tr:"şefkatli, ilgili"},
-  {u:"1. Friendship", en:"count on", tr:"güvenmek"}, {u:"1. Friendship", en:"determined", tr:"kararlı"},
-  {u:"1. Friendship", en:"excuse", tr:"bahane, mazeret"}, {u:"1. Friendship", en:"generous", tr:"cömert"},
-  {u:"1. Friendship", en:"get on well with", tr:"iyi anlaşmak"}, {u:"1. Friendship", en:"honest", tr:"dürüst"},
-  {u:"1. Friendship", en:"jealous", tr:"kıskanç"}, {u:"1. Friendship", en:"keep a secret", tr:"sır tutmak"},
-  {u:"1. Friendship", en:"laid-back", tr:"rahat, umursamaz"}, {u:"1. Friendship", en:"loyal", tr:"sadık"},
-  {u:"1. Friendship", en:"reliable", tr:"güvenilir"}, {u:"1. Friendship", en:"selfish", tr:"bencil"},
-  {u:"1. Friendship", en:"sneaky", tr:"sinsi"}, {u:"1. Friendship", en:"stubborn", tr:"inatçı"},
-  {u:"1. Friendship", en:"support", tr:"desteklemek"}, {u:"1. Friendship", en:"tactful", tr:"ince düşünceli"},
+  {u:"1. Friendship", en:"accept", tr:"kabul etmek", ex:"I would love to accept your invitation to the party.", exTr:"Partiye davetini kabul etmeyi çok isterim."},
+  {u:"1. Friendship", en:"refuse", tr:"reddetmek", ex:"She had to refuse the offer because she was busy.", exTr:"Meşgul olduğu için teklifi reddetmek zorunda kaldı."},
+  {u:"1. Friendship", en:"apologize", tr:"özür dilemek", ex:"You should apologize to your friend for being late.", exTr:"Geç kaldığın için arkadaşından özür dilemelisin."},
+  {u:"1. Friendship", en:"argue", tr:"tartışmak", ex:"Good friends rarely argue with each other.", exTr:"İyi arkadaşlar birbirleriyle nadiren tartışırlar."},
+  {u:"1. Friendship", en:"arrogant", tr:"kibirli", ex:"Nobody likes him because he is very arrogant.", exTr:"Çok kibirli olduğu için kimse onu sevmiyor."},
+  {u:"1. Friendship", en:"back up", tr:"desteklemek, arka çıkmak", ex:"True friends always back you up when you are in trouble.", exTr:"Gerçek arkadaşlar başın dertte olduğunda sana her zaman arka çıkar."},
+  {u:"1. Friendship", en:"buddy", tr:"kanka, yakın arkadaş", ex:"Ali is my best buddy; we share all our secrets.", exTr:"Ali benim en iyi kankam; tüm sırlarımızı paylaşırız."},
+  {u:"1. Friendship", en:"caring", tr:"şefkatli, ilgili", ex:"My mother is a very caring and helpful person.", exTr:"Annem çok şefkatli ve yardımsever bir insandır."},
+  {u:"1. Friendship", en:"count on", tr:"güvenmek", ex:"I can always count on Selin because she never tells lies.", exTr:"Selin'e her zaman güvenebilirim çünkü asla yalan söylemez."},
+  {u:"1. Friendship", en:"determined", tr:"kararlı", ex:"He is determined to pass the LGS exam with a high score.", exTr:"LGS sınavını yüksek bir puanla geçmeye kararlı."},
+  {u:"1. Friendship", en:"excuse", tr:"bahane, mazeret", ex:"I can't come to the cinema; my excuse is that I must study.", exTr:"Sinemaya gelemem; mazeretim ders çalışmak zorunda olmam."},
+  {u:"1. Friendship", en:"generous", tr:"cömert", ex:"My uncle is very generous; he always buys us gifts.", exTr:"Amcam çok cömerttir; bize her zaman hediyeler alır."},
+  {u:"1. Friendship", en:"get on well with", tr:"iyi anlaşmak", ex:"I get on well with my classmates.", exTr:"Sınıf arkadaşlarımla iyi anlaşırım."},
+  {u:"1. Friendship", en:"honest", tr:"dürüst", ex:"An honest person always tells the truth.", exTr:"Dürüst bir insan her zaman doğruyu söyler."},
+  {u:"1. Friendship", en:"jealous", tr:"kıskanç", ex:"Don't be jealous of your friend's success.", exTr:"Arkadaşının başarısını kıskanma."},
+  {u:"1. Friendship", en:"keep a secret", tr:"sır tutmak", ex:"I trust Mert because he can keep a secret.", exTr:"Mert'e güvenirim çünkü sır tutabilir."},
+  {u:"1. Friendship", en:"laid-back", tr:"rahat, umursamaz", ex:"Can is a laid-back boy; he never worries about anything.", exTr:"Can rahat bir çocuktur; hiçbir şey için endişelenmez."},
+  {u:"1. Friendship", en:"loyal", tr:"sadık", ex:"Dogs are known as very loyal animals.", exTr:"Köpekler çok sadık hayvanlar olarak bilinir."},
+  {u:"1. Friendship", en:"reliable", tr:"güvenilir", ex:"Ece is a reliable girl; you can trust her.", exTr:"Ece güvenilir bir kızdır; ona itimat edebilirsin."},
+  {u:"1. Friendship", en:"selfish", tr:"bencil", ex:"Selfish people only think about themselves.", exTr:"Bencil insanlar sadece kendilerini düşünürler."},
+  {u:"1. Friendship", en:"sneaky", tr:"sinsi", ex:"Be careful with him, he is a sneaky person.", exTr:"Ona karşı dikkatli ol, sinsi bir insandır."},
+  {u:"1. Friendship", en:"stubborn", tr:"inatçı", ex:"My brother is very stubborn; he never changes his mind.", exTr:"Kardeşim çok inatçıdır; fikrini asla değiştirmez."},
+  {u:"1. Friendship", en:"support", tr:"desteklemek", ex:"My family always supports me in my decisions.", exTr:"Ailem kararlarımda beni her zaman destekler."},
+  {u:"1. Friendship", en:"tactful", tr:"ince düşünceli", ex:"She is very tactful and never hurts people's feelings.", exTr:"Çok ince düşüncelidir ve insanların duygularını asla incitmez."},
+
   // Unit 2: Teen Life
-  {u:"2. Teen Life", en:"archery", tr:"okçuluk"}, {u:"2. Teen Life", en:"backpack", tr:"sırt çantası"},
-  {u:"2. Teen Life", en:"can't stand", tr:"katlanamamak"}, {u:"2. Teen Life", en:"casual", tr:"gündelik, rahat kıyafet"},
-  {u:"2. Teen Life", en:"compass", tr:"pusula"}, {u:"2. Teen Life", en:"countryside", tr:"kırsal kesim"},
-  {u:"2. Teen Life", en:"crazy about", tr:"çok sevmek, delisi olmak"}, {u:"2. Teen Life", en:"equipment", tr:"ekipman, malzeme"},
-  {u:"2. Teen Life", en:"fond of", tr:"düşkün olmak, sevmek"}, {u:"2. Teen Life", en:"impressive", tr:"etkileyici"},
-  {u:"2. Teen Life", en:"keen on", tr:"hevesli, meraklı"}, {u:"2. Teen Life", en:"pocketknife", tr:"çakı"},
-  {u:"2. Teen Life", en:"prefer", tr:"tercih etmek"}, {u:"2. Teen Life", en:"recommend", tr:"tavsiye etmek"},
-  {u:"2. Teen Life", en:"ridiculous", tr:"saçma, gülünç"}, {u:"2. Teen Life", en:"snob", tr:"züppe, kendini beğenmiş"},
-  {u:"2. Teen Life", en:"tent", tr:"çadır"}, {u:"2. Teen Life", en:"torch", tr:"el feneri"},
-  {u:"2. Teen Life", en:"trekking", tr:"doğa yürüyüşü"}, {u:"2. Teen Life", en:"unbearable", tr:"katlanılmaz"},
+  {u:"2. Teen Life", en:"archery", tr:"okçuluk", ex:"Mete Gazoz is very successful in archery.", exTr:"Mete Gazoz okçulukta çok başarılıdır."},
+  {u:"2. Teen Life", en:"backpack", tr:"sırt çantası", ex:"Put your map and torch in your backpack before camping.", exTr:"Kamp yapmadan önce haritanı ve el fenerini sırt çantana koy."},
+  {u:"2. Teen Life", en:"can't stand", tr:"katlanamamak", ex:"I can't stand listening to loud rap music.", exTr:"Yüksek sesli rap müzik dinlemeye katlanamıyorum."},
+  {u:"2. Teen Life", en:"casual", tr:"gündelik, rahat kıyafet", ex:"Teenagers usually prefer wearing casual clothes.", exTr:"Gençler genellikle rahat kıyafetler giymeyi tercih eder."},
+  {u:"2. Teen Life", en:"compass", tr:"pusula", ex:"We need a compass to find our direction in the forest.", exTr:"Ormanda yönümüzü bulmak için bir pusulaya ihtiyacımız var."},
+  {u:"2. Teen Life", en:"countryside", tr:"kırsal kesim", ex:"We go trekking in the countryside every weekend.", exTr:"Her hafta sonu kırsal kesimde doğa yürüyüşüne gideriz."},
+  {u:"2. Teen Life", en:"crazy about", tr:"çok sevmek, delisi olmak", ex:"My son is crazy about playing basketball.", exTr:"Oğlum basketbol oynamaya bayılıyor."},
+  {u:"2. Teen Life", en:"equipment", tr:"ekipman, malzeme", ex:"You need special equipment for rock climbing.", exTr:"Kaya tırmanışı için özel ekipmana ihtiyacın var."},
+  {u:"2. Teen Life", en:"fond of", tr:"düşkün olmak, sevmek", ex:"She is fond of reading sci-fi books in her free time.", exTr:"Boş zamanlarında bilim kurgu kitapları okumaya düşkündür."},
+  {u:"2. Teen Life", en:"impressive", tr:"etkileyici", ex:"The band's live concert was really impressive.", exTr:"Müzik grubunun canlı konseri gerçekten etkileyiciydi."},
+  {u:"2. Teen Life", en:"keen on", tr:"hevesli, meraklı", ex:"I am keen on learning new languages.", exTr:"Yeni diller öğrenmeye meraklıyım."},
+  {u:"2. Teen Life", en:"pocketknife", tr:"çakı", ex:"A pocketknife is very useful during a camping trip.", exTr:"Kamp gezisi sırasında bir çakı çok kullanışlıdır."},
+  {u:"2. Teen Life", en:"prefer", tr:"tercih etmek", ex:"I prefer drinking tea to coffee in the morning.", exTr:"Sabahları çay içmeyi kahveye tercih ederim."},
+  {u:"2. Teen Life", en:"recommend", tr:"tavsiye etmek", ex:"Can you recommend a good detective book?", exTr:"İyi bir dedektiflik kitabı tavsiye edebilir misin?"},
+  {u:"2. Teen Life", en:"ridiculous", tr:"saçma, gülünç", ex:"I think that movie was completely ridiculous.", exTr:"Bence o film tamamen saçmaydı."},
+  {u:"2. Teen Life", en:"snob", tr:"züppe, kendini beğenmiş", ex:"He acts like a snob and looks down on others.", exTr:"Züppe gibi davranıyor ve başkalarını küçümsüyor."},
+  {u:"2. Teen Life", en:"tent", tr:"çadır", ex:"We pitched our tent near the lake.", exTr:"Çadırımızı gölün yakınına kurduk."},
+  {u:"2. Teen Life", en:"torch", tr:"el feneri", ex:"Turn on your torch; it is getting dark.", exTr:"El fenerini aç; hava kararıyor."},
+  {u:"2. Teen Life", en:"trekking", tr:"doğa yürüyüşü", ex:"Trekking in the mountains is a healthy activity.", exTr:"Dağlarda doğa yürüyüşü yapmak sağlıklı bir aktivitedir."},
+  {u:"2. Teen Life", en:"unbearable", tr:"katlanılmaz", ex:"The noise in the city center is unbearable.", exTr:"Şehir merkezindeki gürültü katlanılmaz."},
+
   // Unit 3: In the Kitchen
-  {u:"3. In the Kitchen", en:"bake", tr:"fırında pişirmek"}, {u:"3. In the Kitchen", en:"bitter", tr:"acı (kahve vb.)"},
-  {u:"3. In the Kitchen", en:"boil", tr:"haşlamak, kaynatmak"}, {u:"3. In the Kitchen", en:"chop", tr:"doğramak"},
-  {u:"3. In the Kitchen", en:"crush", tr:"ezmek"}, {u:"3. In the Kitchen", en:"cuisine", tr:"mutfak kültürü"},
-  {u:"3. In the Kitchen", en:"dice", tr:"küp küp doğramak"}, {u:"3. In the Kitchen", en:"dough", tr:"hamur"},
-  {u:"3. In the Kitchen", en:"drain", tr:"süzmek"}, {u:"3. In the Kitchen", en:"fry", tr:"yağda kızartmak"},
-  {u:"3. In the Kitchen", en:"garlic", tr:"sarımsak"}, {u:"3. In the Kitchen", en:"grate", tr:"rendelemek"},
-  {u:"3. In the Kitchen", en:"grill", tr:"ızgara yapmak"}, {u:"3. In the Kitchen", en:"ingredient", tr:"malzeme, içindekiler"},
-  {u:"3. In the Kitchen", en:"knead", tr:"yoğurmak"}, {u:"3. In the Kitchen", en:"mash", tr:"püre yapmak"},
-  {u:"3. In the Kitchen", en:"melt", tr:"eritmek"}, {u:"3. In the Kitchen", en:"peel", tr:"kabuğunu soymak"},
-  {u:"3. In the Kitchen", en:"pinch", tr:"bir tutam"}, {u:"3. In the Kitchen", en:"pour", tr:"dökmek"},
-  {u:"3. In the Kitchen", en:"recipe", tr:"yemek tarifi"}, {u:"3. In the Kitchen", en:"roast", tr:"fırında kızartmak / kavurmak"},
-  {u:"3. In the Kitchen", en:"slice", tr:"dilimlemek"}, {u:"3. In the Kitchen", en:"sour", tr:"ekşi"},
-  {u:"3. In the Kitchen", en:"spicy", tr:"baharatlı, acılı"}, {u:"3. In the Kitchen", en:"sprinkle", tr:"serpmek"},
-  {u:"3. In the Kitchen", en:"squeeze", tr:"sıkmak (limon vb.)"}, {u:"3. In the Kitchen", en:"steam", tr:"buharda pişirmek"},
-  {u:"3. In the Kitchen", en:"stir", tr:"karıştırmak (kaşıkla)"}, {u:"3. In the Kitchen", en:"whisk", tr:"çırpmak"},
+  {u:"3. In the Kitchen", en:"bake", tr:"fırında pişirmek", ex:"My mom is going to bake a chocolate cake today.", exTr:"Annem bugün fırında çikolatalı kek pişirecek."},
+  {u:"3. In the Kitchen", en:"bitter", tr:"acı (kahve vb.)", ex:"I don't like dark chocolate because it tastes bitter.", exTr:"Bitter çikolatayı sevmem çünkü tadı acı geliyor."},
+  {u:"3. In the Kitchen", en:"boil", tr:"haşlamak, kaynatmak", ex:"First, boil the water in a large pot.", exTr:"İlk olarak, suyu büyük bir tencerede kaynatın."},
+  {u:"3. In the Kitchen", en:"chop", tr:"doğramak", ex:"Chop the onions and tomatoes into small pieces.", exTr:"Soğanları ve domatesleri küçük parçalar halinde doğrayın."},
+  {u:"3. In the Kitchen", en:"crush", tr:"ezmek", ex:"Crush two cloves of garlic and add them to the sauce.", exTr:"İki diş sarımsağı ezin ve sosa ekleyin."},
+  {u:"3. In the Kitchen", en:"cuisine", tr:"mutfak kültürü", ex:"Turkish cuisine is famous all around the world.", exTr:"Türk mutfağı tüm dünyada ünlüdür."},
+  {u:"3. In the Kitchen", en:"dice", tr:"küp küp doğramak", ex:"Peel the potatoes and dice them before frying.", exTr:"Kızartmadan önce patateslerin kabuğunu soyun ve küp küp doğrayın."},
+  {u:"3. In the Kitchen", en:"dough", tr:"hamur", ex:"Knead the dough for ten minutes until it is soft.", exTr:"Yumuşayana kadar hamuru on dakika yoğurun."},
+  {u:"3. In the Kitchen", en:"drain", tr:"süzmek", ex:"Drain the pasta using a strainer.", exTr:"Makarnayı bir süzgeç kullanarak süzün."},
+  {u:"3. In the Kitchen", en:"fry", tr:"yağda kızartmak", ex:"Heat some oil in a pan and fry the eggs.", exTr:"Tavada biraz yağ ısıtın ve yumurtaları kızartın."},
+  {u:"3. In the Kitchen", en:"garlic", tr:"sarımsak", ex:"Garlic gives a great flavor to soups.", exTr:"Sarımsak çorbalara harika bir lezzet verir."},
+  {u:"3. In the Kitchen", en:"grate", tr:"rendelemek", ex:"Grate some cheese over the hot spaghetti.", exTr:"Sıcak spagettinin üzerine biraz peynir rendeleyin."},
+  {u:"3. In the Kitchen", en:"grill", tr:"ızgara yapmak", ex:"We usually grill fish and vegetables on Sundays.", exTr:"Pazar günleri genellikle balık ve sebze ızgara yaparız."},
+  {u:"3. In the Kitchen", en:"ingredient", tr:"malzeme, içindekiler", ex:"Flour, sugar, and eggs are the main ingredients of a cake.", exTr:"Un, şeker ve yumurta bir kekin ana malzemeleridir."},
+  {u:"3. In the Kitchen", en:"knead", tr:"yoğurmak", ex:"You must knead the bread dough well.", exTr:"Ekmek hamurunu iyice yoğurmalısın."},
+  {u:"3. In the Kitchen", en:"mash", tr:"püre yapmak", ex:"Mash the boiled potatoes with some butter and milk.", exTr:"Haşlanmış patatesleri biraz tereyağı ve sütle püre yapın."},
+  {u:"3. In the Kitchen", en:"melt", tr:"eritmek", ex:"Melt the butter in a saucepan over low heat.", exTr:"Tereyağını kısık ateşte bir tencerede eritin."},
+  {u:"3. In the Kitchen", en:"peel", tr:"kabuğunu soymak", ex:"Don't forget to peel the apples before slicing them.", exTr:"Elmaları dilimlemeden önce kabuklarını soymayı unutma."},
+  {u:"3. In the Kitchen", en:"pinch", tr:"bir tutam", ex:"Add a pinch of salt to the soup.", exTr:"Çorbaya bir tutam tuz ekleyin."},
+  {u:"3. In the Kitchen", en:"pour", tr:"dökmek", ex:"Pour the mixture into a baking tray.", exTr:"Karışımı bir fırın tepsisine dökün."},
+  {u:"3. In the Kitchen", en:"recipe", tr:"yemek tarifi", ex:"Can you give me the recipe for this delicious dessert?", exTr:"Bana bu lezzetli tatlının tarifini verebilir misin?"},
+  {u:"3. In the Kitchen", en:"roast", tr:"fırında kızartmak / kavurmak", ex:"We roasted a chicken in the oven for dinner.", exTr:"Akşam yemeği için fırında tavuk kızarttık."},
+  {u:"3. In the Kitchen", en:"slice", tr:"dilimlemek", ex:"Slice the bread and put it on the table.", exTr:"Ekmeği dilimle ve masaya koy."},
+  {u:"3. In the Kitchen", en:"sour", tr:"ekşi", ex:"Lemons are very sour.", exTr:"Limonlar çok ekşidir."},
+  {u:"3. In the Kitchen", en:"spicy", tr:"baharatlı, acılı", ex:"Mexican food is usually very spicy.", exTr:"Meksika yemekleri genellikle çok baharatlıdır."},
+  {u:"3. In the Kitchen", en:"sprinkle", tr:"serpmek", ex:"Sprinkle some black pepper on your salad.", exTr:"Salatanın üzerine biraz karabiber serp."},
+  {u:"3. In the Kitchen", en:"squeeze", tr:"sıkmak (limon vb.)", ex:"Squeeze half a lemon into the dressing.", exTr:"Sosun içine yarım limon sıkın."},
+  {u:"3. In the Kitchen", en:"steam", tr:"buharda pişirmek", ex:"Steaming vegetables is healthier than frying them.", exTr:"Sebzeleri buharda pişirmek kızartmaktan daha sağlıklıdır."},
+  {u:"3. In the Kitchen", en:"stir", tr:"karıştırmak (kaşıkla)", ex:"Stir the soup continuously for five minutes.", exTr:"Çorbayı beş dakika boyunca sürekli karıştırın."},
+  {u:"3. In the Kitchen", en:"whisk", tr:"çırpmak", ex:"Whisk the eggs and sugar together in a bowl.", exTr:"Yumurtaları ve şekeri bir kasede birlikte çırpın."},
+
   // Unit 4: On the Phone
-  {u:"4. On the Phone", en:"appointment", tr:"randevu"}, {u:"4. On the Phone", en:"available", tr:"müsait, uygun"},
-  {u:"4. On the Phone", en:"book", tr:"yer ayırtmak, rezervasyon"}, {u:"4. On the Phone", en:"busy", tr:"meşgul (hat)"},
-  {u:"4. On the Phone", en:"call back", tr:"geri aramak"}, {u:"4. On the Phone", en:"confirm", tr:"onaylamak"},
-  {u:"4. On the Phone", en:"deliver", tr:"teslim etmek"}, {u:"4. On the Phone", en:"dial", tr:"numara tuşlamak"},
-  {u:"4. On the Phone", en:"disturb", tr:"rahatsız etmek"}, {u:"4. On the Phone", en:"embarrassed", tr:"utanmış, mahcup"},
-  {u:"4. On the Phone", en:"emergency", tr:"acil durum"}, {u:"4. On the Phone", en:"extension", tr:"dahili numara"},
-  {u:"4. On the Phone", en:"get in touch", tr:"iletişime geçmek"}, {u:"4. On the Phone", en:"hang on", tr:"hatta beklemek"},
-  {u:"4. On the Phone", en:"hang up", tr:"telefonu kapatmak"}, {u:"4. On the Phone", en:"hold on", tr:"hatta beklemek"},
-  {u:"4. On the Phone", en:"keep in touch", tr:"iletişimi sürdürmek"}, {u:"4. On the Phone", en:"pick up", tr:"telefonu açmak"},
-  {u:"4. On the Phone", en:"put through", tr:"telefonu bağlamak"}, {u:"4. On the Phone", en:"urgent", tr:"acil"},
+  {u:"4. On the Phone", en:"appointment", tr:"randevu", ex:"I made an appointment with the dentist for tomorrow.", exTr:"Yarın için diş hekiminden randevu aldım."},
+  {u:"4. On the Phone", en:"available", tr:"müsait, uygun", ex:"I'm sorry, Mr. Kaya is not available at the moment.", exTr:"Üzgünüm, Bay Kaya şu anda müsait değil."},
+  {u:"4. On the Phone", en:"book", tr:"yer ayırtmak, rezervasyon", ex:"I would like to book a flight ticket to Ankara.", exTr:"Ankara'ya bir uçak bileti ayırtmak istiyorum."},
+  {u:"4. On the Phone", en:"busy", tr:"meşgul (hat)", ex:"I tried to call you, but the line was busy.", exTr:"Seni aramaya çalıştım ama hat meşguldü."},
+  {u:"4. On the Phone", en:"call back", tr:"geri aramak", ex:"Tell him to call me back as soon as possible.", exTr:"Ona beni en kısa sürede geri aramasını söyle."},
+  {u:"4. On the Phone", en:"confirm", tr:"onaylamak", ex:"Please call the hotel to confirm your reservation.", exTr:"Rezervasyonunuzu onaylamak için lütfen oteli arayın."},
+  {u:"4. On the Phone", en:"deliver", tr:"teslim etmek", ex:"The cargo company will deliver the package today.", exTr:"Kargo şirketi paketi bugün teslim edecek."},
+  {u:"4. On the Phone", en:"dial", tr:"numara tuşlamak", ex:"Dial 112 in case of an emergency.", exTr:"Acil bir durumda 112'yi tuşlayın."},
+  {u:"4. On the Phone", en:"disturb", tr:"rahatsız etmek", ex:"Sorry to disturb you, may I ask a quick question?", exTr:"Rahatsız ettiğim için özür dilerim, hızlıca bir soru sorabilir miyim?"},
+  {u:"4. On the Phone", en:"embarrassed", tr:"utanmış, mahcup", ex:"I felt embarrassed when I dialed the wrong number.", exTr:"Yanlış numarayı tuşladığımda mahcup hissettim."},
+  {u:"4. On the Phone", en:"emergency", tr:"acil durum", ex:"Only call this number if there is a real emergency.", exTr:"Bu numarayı sadece gerçek bir acil durum varsa arayın."},
+  {u:"4. On the Phone", en:"extension", tr:"dahili numara", ex:"Please dial extension 405 to reach the IT department.", exTr:"Bilgi işlem birimine ulaşmak için lütfen dahili 405'i tuşlayın."},
+  {u:"4. On the Phone", en:"get in touch", tr:"iletişime geçmek", ex:"Social media makes it easy to get in touch with old friends.", exTr:"Sosyal medya eski arkadaşlarla iletişime geçmeyi kolaylaştırır."},
+  {u:"4. On the Phone", en:"hang on", tr:"hatta beklemek", ex:"Hang on a minute, I will check if she is in her office.", exTr:"Bir dakika hatta bekleyin, ofisinde olup olmadığına bakacağım."},
+  {u:"4. On the Phone", en:"hang up", tr:"telefonu kapatmak", ex:"Don't hang up the phone before saying goodbye.", exTr:"Hoşça kal demeden telefonu kapatma."},
+  {u:"4. On the Phone", en:"hold on", tr:"hatta beklemek", ex:"Could you hold on for a second, please?", exTr:"Lütfen bir saniye hatta bekleyebilir misiniz?"},
+  {u:"4. On the Phone", en:"keep in touch", tr:"iletişimi sürdürmek", ex:"Even though we live in different cities, we always keep in touch.", exTr:"Farklı şehirlerde yaşasak da iletişimi her zaman sürdürürüz."},
+  {u:"4. On the Phone", en:"pick up", tr:"telefonu açmak", ex:"The phone is ringing; can you pick it up?", exTr:"Telefon çalıyor; açabilir misin?"},
+  {u:"4. On the Phone", en:"put through", tr:"telefonu bağlamak", ex:"Hold the line, I'm putting you through to the manager.", exTr:"Hatta kalın, sizi müdüre bağlıyorum."},
+  {u:"4. On the Phone", en:"urgent", tr:"acil", ex:"Please leave a message if it is urgent.", exTr:"Acil bir durumsa lütfen mesaj bırakın."},
+
   // Unit 5: The Internet
-  {u:"5. The Internet", en:"access", tr:"erişim, erişmek"}, {u:"5. The Internet", en:"account", tr:"hesap"},
-  {u:"5. The Internet", en:"addict", tr:"bağımlı"}, {u:"5. The Internet", en:"attachment", tr:"ek, eklenti (e-posta)"},
-  {u:"5. The Internet", en:"avoid", tr:"kaçınmak"}, {u:"5. The Internet", en:"browser", tr:"tarayıcı"},
-  {u:"5. The Internet", en:"comment", tr:"yorum yapmak"}, {u:"5. The Internet", en:"connection", tr:"bağlantı"},
-  {u:"5. The Internet", en:"delete", tr:"silmek"}, {u:"5. The Internet", en:"download", tr:"indirmek"},
-  {u:"5. The Internet", en:"ignore", tr:"görmezden gelmek"}, {u:"5. The Internet", en:"log in", tr:"oturum açmak"},
-  {u:"5. The Internet", en:"password", tr:"şifre"}, {u:"5. The Internet", en:"register", tr:"kayıt olmak"},
-  {u:"5. The Internet", en:"search engine", tr:"arama motoru"}, {u:"5. The Internet", en:"sign up", tr:"kayıt olmak"},
-  {u:"5. The Internet", en:"stranger", tr:"yabancı"}, {u:"5. The Internet", en:"subscribe", tr:"abone olmak"},
-  {u:"5. The Internet", en:"upload", tr:"yüklemek (internete)"}, {u:"5. The Internet", en:"username", tr:"kullanıcı adı"},
+  {u:"5. The Internet", en:"access", tr:"erişim, erişmek", ex:"Students can access online lessons from their tablets.", exTr:"Öğrenciler çevrimiçi derslere tabletlerinden erişebilirler."},
+  {u:"5. The Internet", en:"account", tr:"hesap", ex:"You need to create an account to use this website.", exTr:"Bu web sitesini kullanmak için bir hesap oluşturmalısın."},
+  {u:"5. The Internet", en:"addict", tr:"bağımlı", ex:"He plays online games for 8 hours a day; he is an Internet addict.", exTr:"Günde 8 saat çevrimiçi oyun oynuyor; o bir internet bağımlısı."},
+  {u:"5. The Internet", en:"attachment", tr:"ek, eklenti (e-posta)", ex:"I sent the homework file as an email attachment.", exTr:"Ödev dosyasını e-posta eki olarak gönderdim."},
+  {u:"5. The Internet", en:"avoid", tr:"kaçınmak", ex:"You should avoid sharing your personal details online.", exTr:"Kişisel bilgilerini internette paylaşmaktan kaçınmalısın."},
+  {u:"5. The Internet", en:"browser", tr:"tarayıcı", ex:"Chrome and Safari are popular web browsers.", exTr:"Chrome ve Safari popüler web tarayıcılarıdır."},
+  {u:"5. The Internet", en:"comment", tr:"yorum yapmak", ex:"Many people commented on my new photo.", exTr:"Birçok kişi yeni fotoğrafıma yorum yaptı."},
+  {u:"5. The Internet", en:"connection", tr:"bağlantı", ex:"I couldn't join the meeting because of a bad Internet connection.", exTr:"Kötü internet bağlantısı yüzünden toplantıya katılamadım."},
+  {u:"5. The Internet", en:"delete", tr:"silmek", ex:"Delete suspicious emails without opening them.", exTr:"Şüpheli e-postaları açmadan silin."},
+  {u:"5. The Internet", en:"download", tr:"indirmek", ex:"You can download this application for free.", exTr:"Bu uygulamayı ücretsiz olarak indirebilirsin."},
+  {u:"5. The Internet", en:"ignore", tr:"görmezden gelmek", ex:"Ignore friend requests from strangers.", exTr:"Yabancılardan gelen arkadaşlık isteklerini görmezden gel."},
+  {u:"5. The Internet", en:"log in", tr:"oturum açmak", ex:"Enter your username and password to log in.", exTr:"Oturum açmak için kullanıcı adınızı ve şifrenizi girin."},
+  {u:"5. The Internet", en:"password", tr:"şifre", ex:"Never share your password with anyone.", exTr:"Şifreni asla kimseyle paylaşma."},
+  {u:"5. The Internet", en:"register", tr:"kayıt olmak", ex:"You must register before downloading the file.", exTr:"Dosyayı indirmeden önce kayıt olmalısınız."},
+  {u:"5. The Internet", en:"search engine", tr:"arama motoru", ex:"Use a search engine to do research for your project.", exTr:"Projen için araştırma yapmak üzere bir arama motoru kullan."},
+  {u:"5. The Internet", en:"sign up", tr:"kayıt olmak", ex:"I signed up for an online English course.", exTr:"Çevrimiçi bir İngilizce kursuna kayıt oldum."},
+  {u:"5. The Internet", en:"stranger", tr:"yabancı", ex:"Do not chat with strangers on social media.", exTr:"Sosyal medyada yabancılarla sohbet etme."},
+  {u:"5. The Internet", en:"subscribe", tr:"abone olmak", ex:"Thousands of people subscribe to this science channel.", exTr:"Binlerce kişi bu bilim kanalına abone oluyor."},
+  {u:"5. The Internet", en:"upload", tr:"yüklemek (internete)", ex:"She uploaded her holiday videos to YouTube.", exTr:"Tatil videolarını YouTube'a yükledi."},
+  {u:"5. The Internet", en:"username", tr:"kullanıcı adı", ex:"Choose a unique username for your profile.", exTr:"Profilin için benzersiz bir kullanıcı adı seç."},
+
   // Unit 6: Adventures
-  {u:"6. Adventures", en:"adventurous", tr:"maceraperest"}, {u:"6. Adventures", en:"amusing", tr:"eğlenceli"},
-  {u:"6. Adventures", en:"brave", tr:"cesur"}, {u:"6. Adventures", en:"canoeing", tr:"kano sporu"},
-  {u:"6. Adventures", en:"caving", tr:"mağaracılık"}, {u:"6. Adventures", en:"challenging", tr:"zorlayıcı"},
-  {u:"6. Adventures", en:"courage", tr:"cesaret"}, {u:"6. Adventures", en:"disappointing", tr:"hayal kırıklığı yaratan"},
-  {u:"6. Adventures", en:"equipment", tr:"ekipman"}, {u:"6. Adventures", en:"experience", tr:"deneyim"},
-  {u:"6. Adventures", en:"explore", tr:"keşfetmek"}, {u:"6. Adventures", en:"fascinating", tr:"büyüleyici"},
-  {u:"6. Adventures", en:"frightening", tr:"korkutucu"}, {u:"6. Adventures", en:"goggles", tr:"koruyucu gözlük"},
-  {u:"6. Adventures", en:"helmet", tr:"kask"}, {u:"6. Adventures", en:"instructor", tr:"eğitmen"},
-  {u:"6. Adventures", en:"paddle", tr:"kürek"}, {u:"6. Adventures", en:"paragliding", tr:"yamaç paraşütü"},
-  {u:"6. Adventures", en:"scuba diving", tr:"tüplü dalış"}, {u:"6. Adventures", en:"thrilling", tr:"heyecan verici"},
+  {u:"6. Adventures", en:"adventurous", tr:"maceraperest", ex:"Adventurous people love trying extreme sports.", exTr:"Maceraperest insanlar ekstrem sporları denemeyi severler."},
+  {u:"6. Adventures", en:"amusing", tr:"eğlenceli", ex:"Going on a jeep safari was very amusing.", exTr:"Cip safarisine çıkmak çok eğlenceliydi."},
+  {u:"6. Adventures", en:"brave", tr:"cesur", ex:"You have to be very brave to try skydiving.", exTr:"Serbest paraşütü denemek için çok cesur olmalısın."},
+  {u:"6. Adventures", en:"canoeing", tr:"kano sporu", ex:"Canoeing on a calm river is very relaxing.", exTr:"Sakin bir nehirde kano yapmak çok rahatlatıcıdır."},
+  {u:"6. Adventures", en:"caving", tr:"mağaracılık", ex:"Caving is exciting, but it can be dangerous in the dark.", exTr:"Mağaracılık heyecan vericidir ama karanlıkta tehlikeli olabilir."},
+  {u:"6. Adventures", en:"challenging", tr:"zorlayıcı", ex:"Climbing Mount Everest is a very challenging experience.", exTr:"Everest Dağı'na tırmanmak çok zorlayıcı bir deneyimdir."},
+  {u:"6. Adventures", en:"courage", tr:"cesaret", ex:"It takes a lot of courage to jump out of a plane.", exTr:"Bir uçaktan atlamak büyük cesaret ister."},
+  {u:"6. Adventures", en:"disappointing", tr:"hayal kırıklığı yaratan", ex:"The trip was disappointing because of the bad weather.", exTr:"Kötü hava yüzünden gezi hayal kırıklığı yarattı."},
+  {u:"6. Adventures", en:"experience", tr:"deneyim", ex:"Paragliding in Fethiye was an unforgettable experience.", exTr:"Fethiye'de yamaç paraşütü yapmak unutulmaz bir deneyimdi."},
+  {u:"6. Adventures", en:"explore", tr:"keşfetmek", ex:"Divers love exploring the underwater world.", exTr:"Dalgıçlar su altı dünyasını keşfetmeyi severler."},
+  {u:"6. Adventures", en:"fascinating", tr:"büyüleyici", ex:"The view from the top of the mountain was fascinating.", exTr:"Dağın zirvesinden manzara büyüleyiciydi."},
+  {u:"6. Adventures", en:"frightening", tr:"korkutucu", ex:"I think bungee jumping is too frightening for me.", exTr:"Bence bungee jumping benim için fazla korkutucu."},
+  {u:"6. Adventures", en:"goggles", tr:"koruyucu gözlük", ex:"Wear your goggles to protect your eyes while skiing.", exTr:"Kayak yaparken gözlerini korumak için koruyucu gözlüğünü tak."},
+  {u:"6. Adventures", en:"helmet", tr:"kask", ex:"Always wear a helmet when riding a mountain bike.", exTr:"Dağ bisikleti sürerken her zaman kask tak."},
+  {u:"6. Adventures", en:"instructor", tr:"eğitmen", ex:"Listen to the flight instructor carefully before jumping.", exTr:"Atlamadan önce uçuş eğitmenini dikkatlice dinleyin."},
+  {u:"6. Adventures", en:"paddle", tr:"kürek", ex:"Hold the paddle tightly while rafting.", exTr:"Rafting yaparken küreği sıkı tutun."},
+  {u:"6. Adventures", en:"paragliding", tr:"yamaç paraşütü", ex:"Would you rather go paragliding or scuba diving?", exTr:"Yamaç paraşütü yapmayı mı yoksa tüplü dalışı mı tercih edersin?"},
+  {u:"6. Adventures", en:"scuba diving", tr:"tüplü dalış", ex:"Scuba diving lets you see colorful fish up close.", exTr:"Tüplü dalış renkli balıkları yakından görmeni sağlar."},
+  {u:"6. Adventures", en:"thrilling", tr:"heyecan verici", ex:"Rafting on a fast river is a thrilling water sport.", exTr:"Hızlı akan bir nehirde rafting yapmak heyecan verici bir su sporudur."},
+
   // Unit 7: Tourism
-  {u:"7. Tourism", en:"accommodation", tr:"konaklama"}, {u:"7. Tourism", en:"all-inclusive", tr:"her şey dahil"},
-  {u:"7. Tourism", en:"ancient", tr:"antik, çok eski"}, {u:"7. Tourism", en:"architecture", tr:"mimari"},
-  {u:"7. Tourism", en:"attraction", tr:"turistik cazibe merkezi"}, {u:"7. Tourism", en:"climate", tr:"iklim"},
-  {u:"7. Tourism", en:"cruise", tr:"gemi turu"}, {u:"7. Tourism", en:"destination", tr:"varış yeri, gidilecek yer"},
-  {u:"7. Tourism", en:"fountain", tr:"çeşme, fıskiye"}, {u:"7. Tourism", en:"hospitable", tr:"misafirperver"},
-  {u:"7. Tourism", en:"incredible", tr:"inanılmaz"}, {u:"7. Tourism", en:"landmark", tr:"simge yapı"},
-  {u:"7. Tourism", en:"magnificent", tr:"muhteşem, görkemli"}, {u:"7. Tourism", en:"monument", tr:"anıt"},
-  {u:"7. Tourism", en:"palace", tr:"saray"}, {u:"7. Tourism", en:"preserve", tr:"korumak"},
-  {u:"7. Tourism", en:"ruins", tr:"kalıntılar, harabeler"}, {u:"7. Tourism", en:"rural", tr:"kırsal"},
-  {u:"7. Tourism", en:"souvenir", tr:"hediyelik eşya"}, {u:"7. Tourism", en:"temple", tr:"tapınak"},
-  {u:"7. Tourism", en:"tomb", tr:"mezar, türbe"}, {u:"7. Tourism", en:"urban", tr:"kentsel"},
+  {u:"7. Tourism", en:"accommodation", tr:"konaklama", ex:"Five-star hotels offer comfortable accommodation.", exTr:"Beş yıldızlı oteller konforlu konaklama sunar."},
+  {u:"7. Tourism", en:"all-inclusive", tr:"her şey dahil", ex:"We stayed at an all-inclusive resort in Antalya.", exTr:"Antalya'da her şey dahil bir tatil köyünde kaldık."},
+  {u:"7. Tourism", en:"ancient", tr:"antik, çok eski", ex:"Ephesus is a famous ancient city in İzmir.", exTr:"Efes, İzmir'de ünlü bir antik kenttir."},
+  {u:"7. Tourism", en:"architecture", tr:"mimari", ex:"Mardin is famous for its traditional stone architecture.", exTr:"Mardin geleneksel taş mimarisiyle ünlüdür."},
+  {u:"7. Tourism", en:"attraction", tr:"turistik cazibe merkezi", ex:"Topkapı Palace is a top tourist attraction in Istanbul.", exTr:"Topkapı Sarayı İstanbul'da önde gelen bir turistik yerdir."},
+  {u:"7. Tourism", en:"climate", tr:"iklim", ex:"The Mediterranean region has a warm and sunny climate.", exTr:"Akdeniz bölgesi sıcak ve güneşli bir iklime sahiptir."},
+  {u:"7. Tourism", en:"cruise", tr:"gemi turu", ex:"They went on a Mediterranean cruise for their vacation.", exTr:"Tatilleri için Akdeniz gemi turuna çıktılar."},
+  {u:"7. Tourism", en:"destination", tr:"varış yeri, gidilecek yer", ex:"Cappadocia is a popular holiday destination.", exTr:"Kapadokya popüler bir tatil destinasyonudur."},
+  {u:"7. Tourism", en:"fountain", tr:"çeşme, fıskiye", ex:"Tourists throw coins into the famous fountain in Rome.", exTr:"Turistler Roma'daki ünlü çeşmeye bozuk para atarlar."},
+  {u:"7. Tourism", en:"hospitable", tr:"misafirperver", ex:"Turkish people are very warm and hospitable to guests.", exTr:"Türk insanı misafirlere karşı çok sıcakkanlı ve misafirperverdir."},
+  {u:"7. Tourism", en:"incredible", tr:"inanılmaz", ex:"The fairy chimneys in Nevşehir look incredible.", exTr:"Nevşehir'deki peri bacaları inanılmaz görünüyor."},
+  {u:"7. Tourism", en:"landmark", tr:"simge yapı", ex:"The Eiffel Tower is the most famous landmark in Paris.", exTr:"Eyfel Kulesi Paris'teki en ünlü simge yapıdır."},
+  {u:"7. Tourism", en:"magnificent", tr:"muhteşem, görkemli", ex:"Sultanahmet Mosque is a magnificent historic building.", exTr:"Sultanahmet Camii görkemli bir tarihi yapıdır."},
+  {u:"7. Tourism", en:"monument", tr:"anıt", ex:"We visited the Çanakkale Martyrs' Monument last year.", exTr:"Geçen yıl Çanakkale Şehitler Abidesi'ni ziyaret ettik."},
+  {u:"7. Tourism", en:"palace", tr:"saray", ex:"Ottoman sultans lived in Dolmabahçe Palace.", exTr:"Osmanlı padişahları Dolmabahçe Sarayı'nda yaşamıştır."},
+  {u:"7. Tourism", en:"preserve", tr:"korumak", ex:"We must preserve historical sites for future generations.", exTr:"Tarihi alanları gelecek nesiller için korumalıyız."},
+  {u:"7. Tourism", en:"ruins", tr:"kalıntılar, harabeler", ex:"Tourists love walking around the ancient ruins.", exTr:"Turistler antik kalıntıların etrafında yürümeyi severler."},
+  {u:"7. Tourism", en:"rural", tr:"kırsal", ex:"Life in rural areas is quieter than in big cities.", exTr:"Kırsal alanlardaki yaşam büyük şehirlerden daha sakindir."},
+  {u:"7. Tourism", en:"souvenir", tr:"hediyelik eşya", ex:"I bought some magnets as souvenirs for my friends.", exTr:"Arkadaşlarıma hediyelik eşya olarak birkaç magnet aldım."},
+  {u:"7. Tourism", en:"temple", tr:"tapınak", ex:"Göbeklitepe is the oldest known temple in the world.", exTr:"Göbeklitepe dünyanın bilinen en eski tapınağıdır."},
+  {u:"7. Tourism", en:"tomb", tr:"mezar, türbe", ex:"King tombs are carved into the rocks in Dalyan.", exTr:"Dalyan'da kral mezarları kayalara oyulmuştur."},
+  {u:"7. Tourism", en:"urban", tr:"kentsel", ex:"Urban life is fast and crowded.", exTr:"Kentsel yaşam hızlı ve kalabalıktır."},
+
   // Unit 8: Chores
-  {u:"8. Chores", en:"allowance", tr:"harçlık"}, {u:"8. Chores", en:"annoyed", tr:"kızgın, sinirlenmiş"},
-  {u:"8. Chores", en:"chore", tr:"ev işi"}, {u:"8. Chores", en:"cooperate", tr:"iş birliği yapmak"},
-  {u:"8. Chores", en:"dishwasher", tr:"bulaşık makinesi"}, {u:"8. Chores", en:"dust", tr:"toz almak"},
-  {u:"8. Chores", en:"duty", tr:"görev, vazife"}, {u:"8. Chores", en:"empty", tr:"boşaltmak"},
-  {u:"8. Chores", en:"furniture", tr:"mobilya"}, {u:"8. Chores", en:"garbage", tr:"çöp"},
-  {u:"8. Chores", en:"grocery shopping", tr:"market alışverişi"}, {u:"8. Chores", en:"ironing", tr:"ütü yapma"},
-  {u:"8. Chores", en:"laundry", tr:"çamaşır yıkama"}, {u:"8. Chores", en:"lawn", tr:"çim"},
-  {u:"8. Chores", en:"messy", tr:"dağınık"}, {u:"8. Chores", en:"mop", tr:"paspaslamak"},
-  {u:"8. Chores", en:"mow", tr:"çim biçmek"}, {u:"8. Chores", en:"neat", tr:"düzenli, tertipli"},
-  {u:"8. Chores", en:"obey", tr:"uymak (kurallara)"}, {u:"8. Chores", en:"obligation", tr:"zorunluluk"},
-  {u:"8. Chores", en:"responsibility", tr:"sorumluluk"}, {u:"8. Chores", en:"set the table", tr:"sofrayı kurmak"},
-  {u:"8. Chores", en:"take turns", tr:"sırayla yapmak"}, {u:"8. Chores", en:"vacuum", tr:"süpürmek (elektrikli)"},
+  {u:"8. Chores", en:"allowance", tr:"harçlık", ex:"I get my weekly allowance after I finish my chores.", exTr:"Ev işlerimi bitirdikten sonra haftalık harçlığımı alırım."},
+  {u:"8. Chores", en:"annoyed", tr:"kızgın, sinirlenmiş", ex:"Mom gets annoyed when we leave our rooms messy.", exTr:"Odalarımızı dağınık bıraktığımızda annem sinirlenir."},
+  {u:"8. Chores", en:"chore", tr:"ev işi", ex:"Sharing household chores makes family life easier.", exTr:"Ev işlerini paylaşmak aile hayatını kolaylaştırır."},
+  {u:"8. Chores", en:"cooperate", tr:"iş birliği yapmak", ex:"Family members should cooperate to keep the house clean.", exTr:"Aile üyeleri evi temiz tutmak için iş birliği yapmalıdır."},
+  {u:"8. Chores", en:"dishwasher", tr:"bulaşık makinesi", ex:"It is my duty to empty the dishwasher every morning.", exTr:"Her sabah bulaşık makinesini boşaltmak benim görevim."},
+  {u:"8. Chores", en:"dust", tr:"toz almak", ex:"My sister dusts the furniture on Saturdays.", exTr:"Kız kardeşim cumartesi günleri mobilyaların tozunu alır."},
+  {u:"8. Chores", en:"duty", tr:"görev, vazife", ex:"Doing homework is a student's main duty.", exTr:"Ödev yapmak bir öğrencinin temel görevidir."},
+  {u:"8. Chores", en:"empty", tr:"boşaltmak", ex:"Can you empty the trash bin in the kitchen?", exTr:"Mutfaktaki çöp kutusunu boşaltabilir misin?"},
+  {u:"8. Chores", en:"furniture", tr:"mobilya", ex:"We bought new furniture for our living room.", exTr:"Oturma odamız için yeni mobilya aldık."},
+  {u:"8. Chores", en:"garbage", tr:"çöp", ex:"My father takes out the garbage every evening.", exTr:"Babam her akşam çöpü dışarı çıkarır."},
+  {u:"8. Chores", en:"grocery shopping", tr:"market alışverişi", ex:"We do the grocery shopping together on weekends.", exTr:"Hafta sonları market alışverişini birlikte yaparız."},
+  {u:"8. Chores", en:"ironing", tr:"ütü yapma", ex:"I don't like doing the ironing because it takes too long.", exTr:"Ütü yapmayı sevmem çünkü çok uzun sürüyor."},
+  {u:"8. Chores", en:"laundry", tr:"çamaşır yıkama", ex:"Mom is doing the laundry right now.", exTr:"Annem şu anda çamaşır yıkıyor."},
+  {u:"8. Chores", en:"lawn", tr:"çim", ex:"Dad mows the lawn in the garden once a month.", exTr:"Babam ayda bir kez bahçedeki çimleri biçer."},
+  {u:"8. Chores", en:"messy", tr:"dağınık", ex:"Tidy up your messy desk before studying.", exTr:"Ders çalışmadan önce dağınık masanı topla."},
+  {u:"8. Chores", en:"mop", tr:"paspaslamak", ex:"She mopped the kitchen floor after cooking.", exTr:"Yemek pişirdikten sonra mutfak zeminini paspasladı."},
+  {u:"8. Chores", en:"neat", tr:"düzenli, tertipli", ex:"He always keeps his room neat and tidy.", exTr:"Odasını her zaman düzenli ve tertipli tutar."},
+  {u:"8. Chores", en:"obey", tr:"uymak (kurallara)", ex:"All students must obey the school rules.", exTr:"Tüm öğrenciler okul kurallarına uymalıdır."},
+  {u:"8. Chores", en:"obligation", tr:"zorunluluk", ex:"Paying taxes is a legal obligation.", exTr:"Vergi ödemek yasal bir zorunluluktur."},
+  {u:"8. Chores", en:"responsibility", tr:"sorumluluk", ex:"Feeding the dog is my responsibility at home.", exTr:"Evde köpeği beslemek benim sorumluluğum."},
+  {u:"8. Chores", en:"set the table", tr:"sofrayı kurmak", ex:"Please help me set the table for dinner.", exTr:"Akşam yemeği için sofrayı kurmama yardım et lütfen."},
+  {u:"8. Chores", en:"take turns", tr:"sırayla yapmak", ex:"My brother and I take turns washing the dishes.", exTr:"Kardeşimle bulaşıkları sırayla yıkarız."},
+  {u:"8. Chores", en:"vacuum", tr:"süpürmek (elektrikli)", ex:"I vacuum the carpets twice a week.", exTr:"Halıları haftada iki kez elektrikli süpürgeyle süpürürüm."},
+
   // Unit 9: Science
-  {u:"9. Science", en:"achievement", tr:"başarı"}, {u:"9. Science", en:"artificial", tr:"yapay"},
-  {u:"9. Science", en:"cell", tr:"hücre"}, {u:"9. Science", en:"compass", tr:"pusula"},
-  {u:"9. Science", en:"contribution", tr:"katkı"}, {u:"9. Science", en:"cure", tr:"tedavi etmek, çare"},
-  {u:"9. Science", en:"develop", tr:"geliştirmek"}, {u:"9. Science", en:"diagnose", tr:"teşhis koymak"},
-  {u:"9. Science", en:"discover", tr:"keşfetmek"}, {u:"9. Science", en:"disease", tr:"hastalık"},
-  {u:"9. Science", en:"equation", tr:"denklem"}, {u:"9. Science", en:"experiment", tr:"deney"},
-  {u:"9. Science", en:"explode", tr:"patlamak"}, {u:"9. Science", en:"genius", tr:"dahi"},
-  {u:"9. Science", en:"gravity", tr:"yer çekimi"}, {u:"9. Science", en:"invent", tr:"icat etmek"},
-  {u:"9. Science", en:"microbe", tr:"mikrop"}, {u:"9. Science", en:"observe", tr:"gözlemlemek"},
-  {u:"9. Science", en:"patent", tr:"patent"}, {u:"9. Science", en:"printing press", tr:"matbaa"},
-  {u:"9. Science", en:"prize", tr:"ödül"}, {u:"9. Science", en:"prototype", tr:"ilk örnek, prototip"},
-  {u:"9. Science", en:"sample", tr:"örnek, numune"}, {u:"9. Science", en:"satellite", tr:"uydu"},
-  {u:"9. Science", en:"succeed", tr:"başarmak"}, {u:"9. Science", en:"surgery", tr:"ameliyat"},
-  {u:"9. Science", en:"vaccination", tr:"aşılama"}, {u:"9. Science", en:"vaccine", tr:"aşı"},
+  {u:"9. Science", en:"achievement", tr:"başarı", ex:"Aziz Sancar won the Nobel Prize for his scientific achievements.", exTr:"Aziz Sancar bilimsel başarılarından dolayı Nobel Ödülü kazandı."},
+  {u:"9. Science", en:"artificial", tr:"yapay", ex:"Artificial intelligence is changing the world rapidly.", exTr:"Yapay zeka dünyayı hızla değiştiriyor."},
+  {u:"9. Science", en:"cell", tr:"hücre", ex:"Scientists examine human cells under a microscope.", exTr:"Bilim insanları insan hücrelerini mikroskop altında inceler."},
+  {u:"9. Science", en:"contribution", tr:"katkı", ex:"Marie Curie made great contributions to chemistry and physics.", exTr:"Marie Curie kimya ve fiziğe büyük katkılar sağladı."},
+  {u:"9. Science", en:"cure", tr:"tedavi etmek, çare", ex:"Researchers are working hard to find a cure for cancer.", exTr:"Araştırmacılar kansere çare bulmak için çok çalışıyor."},
+  {u:"9. Science", en:"develop", tr:"geliştirmek", ex:"Engineers developed a new solar-powered car.", exTr:"Mühendisler güneş enerjili yeni bir araba geliştirdi."},
+  {u:"9. Science", en:"diagnose", tr:"teşhis koymak", ex:"Doctors use MRI scans to diagnose illnesses.", exTr:"Doktorlar hastalıkları teşhis etmek için MR taramalarını kullanır."},
+  {u:"9. Science", en:"discover", tr:"keşfetmek", ex:"Alexander Fleming discovered penicillin in 1928.", exTr:"Alexander Fleming 1928'de penisilini keşfetti."},
+  {u:"9. Science", en:"disease", tr:"hastalık", ex:"Vaccines protect people from dangerous diseases.", exTr:"Aşılar insanları tehlikeli hastalıklardan korur."},
+  {u:"9. Science", en:"equation", tr:"denklem", ex:"Einstein wrote the famous equation E=mc².", exTr:"Einstein ünlü E=mc² denklemini yazdı."},
+  {u:"9. Science", en:"experiment", tr:"deney", ex:"The students are doing an experiment in the chemistry lab.", exTr:"Öğrenciler kimya laboratuvarında deney yapıyorlar."},
+  {u:"9. Science", en:"genius", tr:"dahi", ex:"Nikola Tesla was a true genius in electrical engineering.", exTr:"Nikola Tesla elektrik mühendisliğinde gerçek bir dahiydi."},
+  {u:"9. Science", en:"gravity", tr:"yer çekimi", ex:"Isaac Newton discovered the law of gravity.", exTr:"Isaac Newton yer çekimi kanununu keşfetti."},
+  {u:"9. Science", en:"invent", tr:"icat etmek", ex:"Thomas Edison invented the electric light bulb.", exTr:"Thomas Edison elektrik ampulünü icat etti."},
+  {u:"9. Science", en:"microbe", tr:"mikrop", ex:"You can't see microbes without a microscope.", exTr:"Mikroskopsun olmadan mikropları göremezsin."},
+  {u:"9. Science", en:"observe", tr:"gözlemlemek", ex:"Astronomers observe stars and planets using telescopes.", exTr:"Gökbilimciler teleskop kullanarak yıldızları ve gezegenleri gözlemler."},
+  {u:"9. Science", en:"patent", tr:"patent", ex:"The inventor got a patent for his new machine.", exTr:"Mucit yeni makinesi için patent aldı."},
+  {u:"9. Science", en:"printing press", tr:"matbaa", ex:"The invention of the printing press spread knowledge quickly.", exTr:"Matbaanın icadı bilginin hızla yayılmasını sağladı."},
+  {u:"9. Science", en:"prototype", tr:"ilk örnek, prototip", ex:"They built a working prototype of the robot.", exTr:"Robotun çalışan bir prototipini inşa ettiler."},
+  {u:"9. Science", en:"satellite", tr:"uydu", ex:"Türksat 5B is a communication satellite.", exTr:"Türksat 5B bir haberleşme uydusudur."},
+  {u:"9. Science", en:"surgery", tr:"ameliyat", ex:"Robotic surgery is much safer today.", exTr:"Robotik ameliyat günümüzde çok daha güvenlidir."},
+  {u:"9. Science", en:"vaccine", tr:"aşı", ex:"Louis Pasteur developed the rabies vaccine.", exTr:"Louis Pasteur kuduz aşısını geliştirdi."},
+
   // Unit 10: Natural Forces
-  {u:"10. Natural Forces", en:"aftershock", tr:"artçı sarsıntı"}, {u:"10. Natural Forces", en:"avalanche", tr:"çığ"},
-  {u:"10. Natural Forces", en:"collapse", tr:"çökmek"}, {u:"10. Natural Forces", en:"contaminate", tr:"kirletmek"},
-  {u:"10. Natural Forces", en:"crop", tr:"ekin, mahsul"}, {u:"10. Natural Forces", en:"damage", tr:"hasar, zarar vermek"},
-  {u:"10. Natural Forces", en:"deforestation", tr:"ormansızlaşma"}, {u:"10. Natural Forces", en:"destroy", tr:"yok etmek, yıkmak"},
-  {u:"10. Natural Forces", en:"disaster", tr:"felaket, afet"}, {u:"10. Natural Forces", en:"drought", tr:"kuraklık"},
-  {u:"10. Natural Forces", en:"earthquake", tr:"deprem"}, {u:"10. Natural Forces", en:"erosion", tr:"erozyon"},
-  {u:"10. Natural Forces", en:"erupt", tr:"patlamak (yanardağ)"}, {u:"10. Natural Forces", en:"evacuate", tr:"tahliye etmek"},
-  {u:"10. Natural Forces", en:"extinction", tr:"nesli tükenme"}, {u:"10. Natural Forces", en:"famine", tr:"kıtlık"},
-  {u:"10. Natural Forces", en:"flood", tr:"sel"}, {u:"10. Natural Forces", en:"glacier", tr:"buzul"},
-  {u:"10. Natural Forces", en:"global warming", tr:"küresel ısınma"}, {u:"10. Natural Forces", en:"hurricane", tr:"kasırga"},
-  {u:"10. Natural Forces", en:"injure", tr:"yaralamak"}, {u:"10. Natural Forces", en:"landslide", tr:"heyelan, toprak kayması"},
-  {u:"10. Natural Forces", en:"lightning", tr:"şimşek, yıldırım"}, {u:"10. Natural Forces", en:"magnitude", tr:"büyüklük (deprem)"},
-  {u:"10. Natural Forces", en:"pollution", tr:"kirlilik"}, {u:"10. Natural Forces", en:"precaution", tr:"önlem, tedbir"},
-  {u:"10. Natural Forces", en:"predict", tr:"tahmin etmek"}, {u:"10. Natural Forces", en:"recycle", tr:"geri dönüştürmek"},
-  {u:"10. Natural Forces", en:"rescue", tr:"kurtarmak"}, {u:"10. Natural Forces", en:"shortage", tr:"kıtlık, eksiklik"},
-  {u:"10. Natural Forces", en:"survive", tr:"hayatta kalmak"}, {u:"10. Natural Forces", en:"tornado", tr:"hortum"},
-  {u:"10. Natural Forces", en:"victim", tr:"kurban, afetzede"}, {u:"10. Natural Forces", en:"volcano", tr:"yanardağ"}
+  {u:"10. Natural Forces", en:"aftershock", tr:"artçı sarsıntı", ex:"Several aftershocks occurred after the big earthquake.", exTr:"Büyük depremden sonra birkaç artçı sarsıntı meydana geldi."},
+  {u:"10. Natural Forces", en:"avalanche", tr:"çığ", ex:"Heavy snow on the mountain caused an avalanche.", exTr:"Dağdaki yoğun kar çığa neden oldu."},
+  {u:"10. Natural Forces", en:"collapse", tr:"çökmek", ex:"Many old buildings collapsed during the earthquake.", exTr:"Deprem sırasında birçok eski bina çöktü."},
+  {u:"10. Natural Forces", en:"contaminate", tr:"kirletmek", ex:"Factory waste contaminates rivers and lakes.", exTr:"Fabrika atıkları nehirleri ve gölleri kirletir."},
+  {u:"10. Natural Forces", en:"damage", tr:"hasar, zarar vermek", ex:"The strong storm damaged the roofs of many houses.", exTr:"Şiddetli fırtına birçok evin çatısına zarar verdi."},
+  {u:"10. Natural Forces", en:"deforestation", tr:"ormansızlaşma", ex:"Deforestation leads to erosion and climate change.", exTr:"Ormansızlaşma erozyona ve iklim değişikliğine yol açar."},
+  {u:"10. Natural Forces", en:"destroy", tr:"yok etmek, yıkmak", ex:"Forest fires destroy the habitats of wild animals.", exTr:"Orman yangınları vahşi hayvanların yaşam alanlarını yok eder."},
+  {u:"10. Natural Forces", en:"disaster", tr:"felaket, afet", ex:"Earthquakes and floods are destructive natural disasters.", exTr:"Depremler ve seller yıkıcı doğal afetlerdir."},
+  {u:"10. Natural Forces", en:"drought", tr:"kuraklık", ex:"Lack of rain causes severe drought in summer.", exTr:"Yağmur eksikliği yazın şiddetli kuraklığa neden olur."},
+  {u:"10. Natural Forces", en:"earthquake", tr:"deprem", ex:"We must prepare an emergency kit for an earthquake.", exTr:"Deprem için bir acil durum çantası hazırlamalıyız."},
+  {u:"10. Natural Forces", en:"erosion", tr:"erozyon", ex:"Planting trees is the best way to prevent soil erosion.", exTr:"Ağaç dikmek toprak erozyonunu önlemenin en iyi yoludur."},
+  {u:"10. Natural Forces", en:"erupt", tr:"patlamak (yanardağ)", ex:"The volcano erupted and covered the town with ash.", exTr:"Yanardağ patladı ve kasabayı külle kapladı."},
+  {u:"10. Natural Forces", en:"evacuate", tr:"tahliye etmek", ex:"Rescue teams evacuated the people from the flooded village.", exTr:"Kurtarma ekipleri sel basan köyden insanları tahliye etti."},
+  {u:"10. Natural Forces", en:"extinction", tr:"nesli tükenme", ex:"Pandas are in danger of extinction.", exTr:"Pandalar nesli tükenme tehlikesi altındadır."},
+  {u:"10. Natural Forces", en:"famine", tr:"kıtlık", ex:"Long droughts can cause famine in poor countries.", exTr:"Uzun süren kuraklıklar yoksul ülkelerde kıtlığa neden olabilir."},
+  {u:"10. Natural Forces", en:"flood", tr:"sel", ex:"Heavy rain caused a terrible flood in the city.", exTr:"Şiddetli yağmur şehirde korkunç bir sele neden oldu."},
+  {u:"10. Natural Forces", en:"glacier", tr:"buzul", ex:"Glaciers are melting because of global warming.", exTr:"Küresel ısınma yüzünden buzullar eriyor."},
+  {u:"10. Natural Forces", en:"global warming", tr:"küresel ısınma", ex:"We should use public transport to slow down global warming.", exTr:"Küresel ısınmayı yavaşlatmak için toplu taşıma kullanmalıyız."},
+  {u:"10. Natural Forces", en:"hurricane", tr:"kasırga", ex:"The hurricane hit the coast with very strong winds.", exTr:"Kasırga çok şiddetli rüzgarlarla kıyıya vurdu."},
+  {u:"10. Natural Forces", en:"landslide", tr:"heyelan, toprak kayması", ex:"The road was closed because of a landslide.", exTr:"Heyelan nedeniyle yol trafiğe kapatıldı."},
+  {u:"10. Natural Forces", en:"magnitude", tr:"büyüklük (deprem)", ex:"The earthquake had a magnitude of 6.5.", exTr:"Depremin büyüklüğü 6.5 idi."},
+  {u:"10. Natural Forces", en:"precaution", tr:"önlem, tedbir", ex:"We must take precautions against water shortage.", exTr:"Su kıtlığına karşı önlem almalıyız."},
+  {u:"10. Natural Forces", en:"recycle", tr:"geri dönüştürmek", ex:"Always recycle paper, glass, and plastic.", exTr:"Kağıt, cam ve plastiği her zaman geri dönüştürün."},
+  {u:"10. Natural Forces", en:"rescue", tr:"kurtarmak", ex:"Firefighters rescued a child from the burning building.", exTr:"İtfaiyeciler yanan binadan bir çocuğu kurtardı."},
+  {u:"10. Natural Forces", en:"survive", tr:"hayatta kalmak", ex:"Only a few people survived the plane crash.", exTr:"Uçak kazasından sadece birkaç kişi hayatta kaldı."},
+  {u:"10. Natural Forces", en:"tornado", tr:"hortum", ex:"A tornado is a violent rotating column of air.", exTr:"Hortum şiddetli dönen bir hava sütunudur."},
+  {u:"10. Natural Forces", en:"victim", tr:"kurban, afetzede", ex:"People sent food and clothes to the earthquake victims.", exTr:"İnsanlar depremzedelere yiyecek ve kıyafet gönderdi."},
+  {u:"10. Natural Forces", en:"volcano", tr:"yanardağ", ex:"Mount Vesuvius is a famous volcano in Italy.", exTr:"Vezüv Yanardağı İtalya'da ünlü bir yanardağdır."}
 ];
 
 let allWords = [];
@@ -306,6 +494,7 @@ let knownSet = new Set();
 let reviewSet = new Set();
 let queue = [];
 let currentWord = null;
+let currentExampleEn = "";
 
 function init() {
   const savedCustom = JSON.parse(localStorage.getItem("lgs_custom_words") || "[]");
@@ -353,7 +542,6 @@ function buildQueue() {
     pool = allWords.filter(w => w.u === unit && !knownSet.has(w.en));
   }
 
-  // Karıştır
   queue = pool.sort(() => Math.random() - 0.5);
   updateStats();
   nextCard();
@@ -369,9 +557,15 @@ function updateStats() {
   document.getElementById("statReview").textContent = reviewSet.size;
 }
 
+function flipCard() {
+  if (!currentWord) return;
+  document.getElementById("cardInner").classList.toggle("is-flipped");
+}
+
 function nextCard() {
-  document.getElementById("meaningBox").classList.remove("visible");
-  document.getElementById("tapHint").style.display = "block";
+  const cardInner = document.getElementById("cardInner");
+  cardInner.classList.remove("is-flipped");
+
   document.getElementById("hintBox").style.display = "none";
   document.getElementById("hintImg").src = "";
   document.getElementById("hintStatus").textContent = "";
@@ -380,9 +574,10 @@ function nextCard() {
     currentWord = null;
     document.getElementById("cardUnit").textContent = "Tamamlandı 🎉";
     document.getElementById("cardWord").textContent = "Bu listedeki tüm kelimeler bitti!";
+    document.getElementById("backWordTitle").textContent = "Tebrikler";
     document.getElementById("cardMeaning").textContent = "Başka ünite seçebilir veya sıfırlayabilirsiniz.";
-    document.getElementById("meaningBox").classList.add("visible");
-    document.getElementById("tapHint").style.display = "none";
+    document.getElementById("cardExEn").textContent = "Great job! You finished all cards in this deck.";
+    document.getElementById("cardExTr").textContent = "Harika iş! Bu destedeki tüm kartları bitirdin.";
     updateStats();
     return;
   }
@@ -390,16 +585,17 @@ function nextCard() {
   currentWord = queue[0];
   document.getElementById("cardUnit").textContent = currentWord.u;
   document.getElementById("cardWord").textContent = currentWord.en;
+  document.getElementById("backWordTitle").textContent = currentWord.en;
   document.getElementById("cardMeaning").textContent = currentWord.tr;
-  updateStats();
-}
 
-function toggleMeaning() {
-  if (!currentWord) return;
-  const box = document.getElementById("meaningBox");
-  const hint = document.getElementById("tapHint");
-  box.classList.toggle("visible");
-  hint.style.display = box.classList.contains("visible") ? "none" : "block";
+  // Eğer TXT ile yüklendiyse ve özel cümlesi yoksa otomatik bağlam cümlesi üret
+  currentExampleEn = currentWord.ex || `We learned the word "${currentWord.en}" in our English lesson today.`;
+  const currentExampleTr = currentWord.exTr || `Bugün İngilizce dersimizde "${currentWord.en}" (${currentWord.tr}) kelimesini öğrendik.`;
+
+  document.getElementById("cardExEn").textContent = currentExampleEn;
+  document.getElementById("cardExTr").textContent = currentExampleTr;
+
+  updateStats();
 }
 
 function markWord(isKnown) {
@@ -412,7 +608,6 @@ function markWord(isKnown) {
   } else {
     reviewSet.add(wordObj.en);
     knownSet.delete(wordObj.en);
-    // Akıllı tekrar: 3-4 kart sonra yeniden sor
     const insertPos = Math.min(3, queue.length);
     queue.splice(insertPos, 0, wordObj);
   }
@@ -421,12 +616,12 @@ function markWord(isKnown) {
   nextCard();
 }
 
-function speakWord() {
-  if (!currentWord || !("speechSynthesis" in window)) return;
+function speakText(text) {
+  if (!text || !("speechSynthesis" in window)) return;
   window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(currentWord.en);
+  const utter = new SpeechSynthesisUtterance(text);
   utter.lang = "en-US";
-  utter.rate = 0.9;
+  utter.rate = 0.92;
   window.speechSynthesis.speak(utter);
 }
 
@@ -438,7 +633,7 @@ async function fetchVisualHint() {
 
   hintBox.style.display = "flex";
   hintImg.style.display = "none";
-  hintStatus.textContent = "Görsel aranıyor...";
+  hintStatus.textContent = "Görsel ipucu aranıyor...";
 
   const query = encodeURIComponent(currentWord.en.split("/")[0].trim());
   const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrlimit=1&prop=pageimages&pithumbsize=320&format=json&origin=*`;
@@ -452,13 +647,13 @@ async function fetchVisualHint() {
       if (firstPage?.thumbnail?.source) {
         hintImg.src = firstPage.thumbnail.source;
         hintImg.style.display = "block";
-        hintStatus.textContent = "Görsel ipucu yüklendi";
+        hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
         return;
       }
     }
-    hintStatus.textContent = "Bu kelime için uygun görsel bulunamadı.";
+    hintStatus.textContent = "Bu kelime için görsel bulunamadı. Cevap için karta dokunun ↻";
   } catch (e) {
-    hintStatus.textContent = "İnternet bağlantısı kontrol ediliyor...";
+    hintStatus.textContent = "Bağlantı kurulamadı. Cevap için karta dokunun ↻";
   }
 }
 
@@ -477,16 +672,18 @@ function handleTxtUpload(event) {
     lines.forEach(line => {
       const clean = line.trim();
       if (!clean) return;
-      // Tab, tire (-), iki nokta (:) veya virgül ile ayrılmış satırları destekler
+      // Desteklenen format: kelime [Tab] anlam [Tab] örnek cümle [Tab] cümle çevirisi (veya sadece kelime - anlam)
       let parts = clean.split(/\t| - | : |;/);
       if (parts.length < 2 && clean.includes(",")) {
         parts = clean.split(",");
       }
       if (parts.length >= 2) {
         const en = parts[0].trim();
-        const tr = parts.slice(1).join(", ").trim();
+        const tr = parts[1].trim();
+        const ex = parts[2] ? parts[2].trim() : "";
+        const exTr = parts[3] ? parts[3].trim() : "";
         if (en && tr && !existingSet.has(en.toLowerCase())) {
-          const item = { u: "📂 Eklenenler (TXT)", en, tr };
+          const item = { u: "📂 Eklenenler (TXT)", en, tr, ex, exTr };
           customList.push(item);
           allWords.push(item);
           existingSet.add(en.toLowerCase());
