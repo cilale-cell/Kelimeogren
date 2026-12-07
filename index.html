@@ -635,22 +635,41 @@ async function fetchVisualHint() {
   hintImg.style.display = "none";
   hintStatus.textContent = "Görsel ipucu aranıyor...";
 
-  const query = encodeURIComponent(currentWord.en.split("/")[0].trim());
-  const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrlimit=1&prop=pageimages&pithumbsize=320&format=json&origin=*`;
+  const cleanWord = currentWord.en.split("/")[0].trim();
+  const query = encodeURIComponent(cleanWord);
 
   try {
-    const res = await fetch(url);
-    const data = await res.json();
-    const pages = data?.query?.pages;
-    if (pages) {
-      const firstPage = Object.values(pages)[0];
-      if (firstPage?.thumbnail?.source) {
-        hintImg.src = firstPage.thumbnail.source;
-        hintImg.style.display = "block";
-        hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
-        return;
-      }
+    // 1. Aşama: Wikipedia'da ilk 5 sonucu tara, resmi olan ilk sayfayı bul
+    const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
+    const res1 = await fetch(wikiUrl);
+    const data1 = await res1.json();
+    const pages1 = data1?.query?.pages ? Object.values(data1.query.pages) : [];
+    const pageWithImg = pages1.find(p => p?.thumbnail?.source);
+
+    if (pageWithImg) {
+      hintImg.src = pageWithImg.thumbnail.source;
+      hintImg.style.display = "block";
+      hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
+      return;
     }
+
+    // 2. Aşama: Wikipedia'da kapak resmi yoksa doğrudan Wikimedia Commons görsel havuzunda ara
+    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${query}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*`;
+    const res2 = await fetch(commonsUrl);
+    const data2 = await res2.json();
+    const pages2 = data2?.query?.pages ? Object.values(data2.query.pages) : [];
+    const validMedia = pages2.find(p => {
+      const thumb = p?.imageinfo?.[0]?.thumburl || "";
+      return thumb && !thumb.toLowerCase().endsWith(".pdf") && !thumb.toLowerCase().endsWith(".djvu");
+    });
+
+    if (validMedia) {
+      hintImg.src = validMedia.imageinfo[0].thumburl;
+      hintImg.style.display = "block";
+      hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
+      return;
+    }
+
     hintStatus.textContent = "Bu kelime için görsel bulunamadı. Cevap için karta dokunun ↻";
   } catch (e) {
     hintStatus.textContent = "Bağlantı kurulamadı. Cevap için karta dokunun ↻";
