@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>LGS İngilizce Kelime Kartları</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    background: var(--primary); color: #fff;
+    padding: 14px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  header h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, button.tool-btn {
+    padding: 8px 12px; border-radius: 8px; border: none;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  }
+  select { background: #fff; color: var(--text); max-width: 190px; }
+  button.tool-btn { background: rgba(255,255,255,0.2); color: #fff; }
+  button.tool-btn:active { background: rgba(255,255,255,0.35); }
+  .stats-bar {
+    display: flex; justify-content: space-around; background: #fff;
+    padding: 10px; font-size: 0.85rem; font-weight: 600;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .stat-item span { font-weight: 800; }
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px; max-width: 680px; width: 100%; margin: 0 auto;
+  }
+  .card-container {
+    width: 100%; min-height: 330px; perspective: 1000px; margin-bottom: 18px;
+  }
+  .card {
+    width: 100%; min-height: 330px; background: var(--card); border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    text-align: center; cursor: pointer; transition: transform 0.2s ease;
+    position: relative;
+  }
+  .card:active { transform: scale(0.99); }
+  .unit-badge {
+    background: #e0e7ff; color: var(--primary-dark);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+  }
+  .word-main {
+    font-size: 2.1rem; font-weight: 800; color: var(--text); margin: 16px 0 8px;
+    word-break: break-word;
+  }
+  .card-actions-top {
+    display: flex; gap: 10px; margin-top: 6px;
+  }
+  .icon-btn {
+    background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--text);
+    padding: 7px 13px; border-radius: 10px; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .icon-btn:active { background: #e2e8f0; }
+  .hint-box {
+    margin-top: 12px; width: 100%; display: none; flex-direction: column; align-items: center;
+  }
+  .hint-box img {
+    max-width: 220px; max-height: 150px; border-radius: 12px;
+    object-fit: cover; border: 2px solid #e2e8f0; background: #f8fafc;
+  }
+  .hint-status { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+  .meaning-box {
+    margin-top: 14px; padding-top: 14px; border-top: 2px dashed #e2e8f0;
+    width: 100%; display: none;
+  }
+  .meaning-box.visible { display: block; }
+  .meaning-tr { font-size: 1.5rem; font-weight: 700; color: var(--primary); }
+  .tap-hint { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+  .controls {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;
+  }
+  .btn-ctrl {
+    padding: 15px; border: none; border-radius: 14px; font-size: 1rem; font-weight: 700;
+    color: #fff; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .btn-unknown { background: var(--danger); }
+  .btn-known { background: var(--success); }
+  .btn-ctrl:active { opacity: 0.88; transform: translateY(1px); }
+  #fileInput { display: none; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 0.88rem; font-weight: 600; display: none; z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 LGS İngilizce</h1>
+  <div class="toolbar">
+    <select id="unitSelect" onchange="changeUnit()">
+      <option value="ALL">Tüm Üniteler</option>
+      <option value="REVIEW">🔁 Sadece Bilemediklerim</option>
+    </select>
+    <button class="tool-btn" onclick="document.getElementById('fileInput').click()">📂 TXT Yükle</button>
+    <button class="tool-btn" onclick="resetProgress()"> sıfırla</button>
+    <input type="file" id="fileInput" accept=".txt,text/plain" onchange="handleTxtUpload(event)">
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item">Kalan: <span id="statRemaining" style="color:var(--primary)">0</span></div>
+  <div class="stat-item">Bildim: <span id="statKnown" style="color:var(--success)">0</span></div>
+  <div class="stat-item">Tekrar: <span id="statReview" style="color:var(--danger)">0</span></div>
+</div>
+
+<main>
+  <div class="card-container">
+    <div class="card" id="flashcard" onclick="toggleMeaning()">
+      <div class="unit-badge" id="cardUnit">Ünite</div>
+      
+      <div>
+        <div class="word-main" id="cardWord">Yükleniyor...</div>
+        <div class="card-actions-top" onclick="event.stopPropagation()">
+          <button class="icon-btn" onclick="speakWord()">🔊 Dinle</button>
+          <button class="icon-btn" id="btnHint" onclick="fetchVisualHint()">🖼️ İpucu Görseli</button>
+        </div>
+      </div>
+
+      <div class="hint-box" id="hintBox" onclick="event.stopPropagation()">
+        <img id="hintImg" src="" alt="Görsel İpucu">
+        <div class="hint-status" id="hintStatus"></div>
+      </div>
+
+      <div class="meaning-box" id="meaningBox">
+        <div class="meaning-tr" id="cardMeaning">Anlamı</div>
+      </div>
+
+      <div class="tap-hint" id="tapHint">Anlamını görmek için karta dokun</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn-ctrl btn-unknown" onclick="markWord(false)">❌ Bilemedim (Tekrar Sor)</button>
+    <button class="btn-ctrl btn-known" onclick="markWord(true)">✅ Bildim</button>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_WORDS = [
+  // Unit 1: Friendship
+  {u:"1. Friendship", en:"accept", tr:"kabul etmek"}, {u:"1. Friendship", en:"refuse", tr:"reddetmek"},
+  {u:"1. Friendship", en:"apologize", tr:"özür dilemek"}, {u:"1. Friendship", en:"argue", tr:"tartışmak"},
+  {u:"1. Friendship", en:"arrogant", tr:"kibirli"}, {u:"1. Friendship", en:"back up", tr:"desteklemek, arka çıkmak"},
+  {u:"1. Friendship", en:"buddy", tr:"kanka, yakın arkadaş"}, {u:"1. Friendship", en:"caring", tr:"şefkatli, ilgili"},
+  {u:"1. Friendship", en:"count on", tr:"güvenmek"}, {u:"1. Friendship", en:"determined", tr:"kararlı"},
+  {u:"1. Friendship", en:"excuse", tr:"bahane, mazeret"}, {u:"1. Friendship", en:"generous", tr:"cömert"},
+  {u:"1. Friendship", en:"get on well with", tr:"iyi anlaşmak"}, {u:"1. Friendship", en:"honest", tr:"dürüst"},
+  {u:"1. Friendship", en:"jealous", tr:"kıskanç"}, {u:"1. Friendship", en:"keep a secret", tr:"sır tutmak"},
+  {u:"1. Friendship", en:"laid-back", tr:"rahat, umursamaz"}, {u:"1. Friendship", en:"loyal", tr:"sadık"},
+  {u:"1. Friendship", en:"reliable", tr:"güvenilir"}, {u:"1. Friendship", en:"selfish", tr:"bencil"},
+  {u:"1. Friendship", en:"sneaky", tr:"sinsi"}, {u:"1. Friendship", en:"stubborn", tr:"inatçı"},
+  {u:"1. Friendship", en:"support", tr:"desteklemek"}, {u:"1. Friendship", en:"tactful", tr:"ince düşünceli"},
+  // Unit 2: Teen Life
+  {u:"2. Teen Life", en:"archery", tr:"okçuluk"}, {u:"2. Teen Life", en:"backpack", tr:"sırt çantası"},
+  {u:"2. Teen Life", en:"can't stand", tr:"katlanamamak"}, {u:"2. Teen Life", en:"casual", tr:"gündelik, rahat kıyafet"},
+  {u:"2. Teen Life", en:"compass", tr:"pusula"}, {u:"2. Teen Life", en:"countryside", tr:"kırsal kesim"},
+  {u:"2. Teen Life", en:"crazy about", tr:"çok sevmek, delisi olmak"}, {u:"2. Teen Life", en:"equipment", tr:"ekipman, malzeme"},
+  {u:"2. Teen Life", en:"fond of", tr:"düşkün olmak, sevmek"}, {u:"2. Teen Life", en:"impressive", tr:"etkileyici"},
+  {u:"2. Teen Life", en:"keen on", tr:"hevesli, meraklı"}, {u:"2. Teen Life", en:"pocketknife", tr:"çakı"},
+  {u:"2. Teen Life", en:"prefer", tr:"tercih etmek"}, {u:"2. Teen Life", en:"recommend", tr:"tavsiye etmek"},
+  {u:"2. Teen Life", en:"ridiculous", tr:"saçma, gülünç"}, {u:"2. Teen Life", en:"snob", tr:"züppe, kendini beğenmiş"},
+  {u:"2. Teen Life", en:"tent", tr:"çadır"}, {u:"2. Teen Life", en:"torch", tr:"el feneri"},
+  {u:"2. Teen Life", en:"trekking", tr:"doğa yürüyüşü"}, {u:"2. Teen Life", en:"unbearable", tr:"katlanılmaz"},
+  // Unit 3: In the Kitchen
+  {u:"3. In the Kitchen", en:"bake", tr:"fırında pişirmek"}, {u:"3. In the Kitchen", en:"bitter", tr:"acı (kahve vb.)"},
+  {u:"3. In the Kitchen", en:"boil", tr:"haşlamak, kaynatmak"}, {u:"3. In the Kitchen", en:"chop", tr:"doğramak"},
+  {u:"3. In the Kitchen", en:"crush", tr:"ezmek"}, {u:"3. In the Kitchen", en:"cuisine", tr:"mutfak kültürü"},
+  {u:"3. In the Kitchen", en:"dice", tr:"küp küp doğramak"}, {u:"3. In the Kitchen", en:"dough", tr:"hamur"},
+  {u:"3. In the Kitchen", en:"drain", tr:"süzmek"}, {u:"3. In the Kitchen", en:"fry", tr:"yağda kızartmak"},
+  {u:"3. In the Kitchen", en:"garlic", tr:"sarımsak"}, {u:"3. In the Kitchen", en:"grate", tr:"rendelemek"},
+  {u:"3. In the Kitchen", en:"grill", tr:"ızgara yapmak"}, {u:"3. In the Kitchen", en:"ingredient", tr:"malzeme, içindekiler"},
+  {u:"3. In the Kitchen", en:"knead", tr:"yoğurmak"}, {u:"3. In the Kitchen", en:"mash", tr:"püre yapmak"},
+  {u:"3. In the Kitchen", en:"melt", tr:"eritmek"}, {u:"3. In the Kitchen", en:"peel", tr:"kabuğunu soymak"},
+  {u:"3. In the Kitchen", en:"pinch", tr:"bir tutam"}, {u:"3. In the Kitchen", en:"pour", tr:"dökmek"},
+  {u:"3. In the Kitchen", en:"recipe", tr:"yemek tarifi"}, {u:"3. In the Kitchen", en:"roast", tr:"fırında kızartmak / kavurmak"},
+  {u:"3. In the Kitchen", en:"slice", tr:"dilimlemek"}, {u:"3. In the Kitchen", en:"sour", tr:"ekşi"},
+  {u:"3. In the Kitchen", en:"spicy", tr:"baharatlı, acılı"}, {u:"3. In the Kitchen", en:"sprinkle", tr:"serpmek"},
+  {u:"3. In the Kitchen", en:"squeeze", tr:"sıkmak (limon vb.)"}, {u:"3. In the Kitchen", en:"steam", tr:"buharda pişirmek"},
+  {u:"3. In the Kitchen", en:"stir", tr:"karıştırmak (kaşıkla)"}, {u:"3. In the Kitchen", en:"whisk", tr:"çırpmak"},
+  // Unit 4: On the Phone
+  {u:"4. On the Phone", en:"appointment", tr:"randevu"}, {u:"4. On the Phone", en:"available", tr:"müsait, uygun"},
+  {u:"4. On the Phone", en:"book", tr:"yer ayırtmak, rezervasyon"}, {u:"4. On the Phone", en:"busy", tr:"meşgul (hat)"},
+  {u:"4. On the Phone", en:"call back", tr:"geri aramak"}, {u:"4. On the Phone", en:"confirm", tr:"onaylamak"},
+  {u:"4. On the Phone", en:"deliver", tr:"teslim etmek"}, {u:"4. On the Phone", en:"dial", tr:"numara tuşlamak"},
+  {u:"4. On the Phone", en:"disturb", tr:"rahatsız etmek"}, {u:"4. On the Phone", en:"embarrassed", tr:"utanmış, mahcup"},
+  {u:"4. On the Phone", en:"emergency", tr:"acil durum"}, {u:"4. On the Phone", en:"extension", tr:"dahili numara"},
+  {u:"4. On the Phone", en:"get in touch", tr:"iletişime geçmek"}, {u:"4. On the Phone", en:"hang on", tr:"hatta beklemek"},
+  {u:"4. On the Phone", en:"hang up", tr:"telefonu kapatmak"}, {u:"4. On the Phone", en:"hold on", tr:"hatta beklemek"},
+  {u:"4. On the Phone", en:"keep in touch", tr:"iletişimi sürdürmek"}, {u:"4. On the Phone", en:"pick up", tr:"telefonu açmak"},
+  {u:"4. On the Phone", en:"put through", tr:"telefonu bağlamak"}, {u:"4. On the Phone", en:"urgent", tr:"acil"},
+  // Unit 5: The Internet
+  {u:"5. The Internet", en:"access", tr:"erişim, erişmek"}, {u:"5. The Internet", en:"account", tr:"hesap"},
+  {u:"5. The Internet", en:"addict", tr:"bağımlı"}, {u:"5. The Internet", en:"attachment", tr:"ek, eklenti (e-posta)"},
+  {u:"5. The Internet", en:"avoid", tr:"kaçınmak"}, {u:"5. The Internet", en:"browser", tr:"tarayıcı"},
+  {u:"5. The Internet", en:"comment", tr:"yorum yapmak"}, {u:"5. The Internet", en:"connection", tr:"bağlantı"},
+  {u:"5. The Internet", en:"delete", tr:"silmek"}, {u:"5. The Internet", en:"download", tr:"indirmek"},
+  {u:"5. The Internet", en:"ignore", tr:"görmezden gelmek"}, {u:"5. The Internet", en:"log in", tr:"oturum açmak"},
+  {u:"5. The Internet", en:"password", tr:"şifre"}, {u:"5. The Internet", en:"register", tr:"kayıt olmak"},
+  {u:"5. The Internet", en:"search engine", tr:"arama motoru"}, {u:"5. The Internet", en:"sign up", tr:"kayıt olmak"},
+  {u:"5. The Internet", en:"stranger", tr:"yabancı"}, {u:"5. The Internet", en:"subscribe", tr:"abone olmak"},
+  {u:"5. The Internet", en:"upload", tr:"yüklemek (internete)"}, {u:"5. The Internet", en:"username", tr:"kullanıcı adı"},
+  // Unit 6: Adventures
+  {u:"6. Adventures", en:"adventurous", tr:"maceraperest"}, {u:"6. Adventures", en:"amusing", tr:"eğlenceli"},
+  {u:"6. Adventures", en:"brave", tr:"cesur"}, {u:"6. Adventures", en:"canoeing", tr:"kano sporu"},
+  {u:"6. Adventures", en:"caving", tr:"mağaracılık"}, {u:"6. Adventures", en:"challenging", tr:"zorlayıcı"},
+  {u:"6. Adventures", en:"courage", tr:"cesaret"}, {u:"6. Adventures", en:"disappointing", tr:"hayal kırıklığı yaratan"},
+  {u:"6. Adventures", en:"equipment", tr:"ekipman"}, {u:"6. Adventures", en:"experience", tr:"deneyim"},
+  {u:"6. Adventures", en:"explore", tr:"keşfetmek"}, {u:"6. Adventures", en:"fascinating", tr:"büyüleyici"},
+  {u:"6. Adventures", en:"frightening", tr:"korkutucu"}, {u:"6. Adventures", en:"goggles", tr:"koruyucu gözlük"},
+  {u:"6. Adventures", en:"helmet", tr:"kask"}, {u:"6. Adventures", en:"instructor", tr:"eğitmen"},
+  {u:"6. Adventures", en:"paddle", tr:"kürek"}, {u:"6. Adventures", en:"paragliding", tr:"yamaç paraşütü"},
+  {u:"6. Adventures", en:"scuba diving", tr:"tüplü dalış"}, {u:"6. Adventures", en:"thrilling", tr:"heyecan verici"},
+  // Unit 7: Tourism
+  {u:"7. Tourism", en:"accommodation", tr:"konaklama"}, {u:"7. Tourism", en:"all-inclusive", tr:"her şey dahil"},
+  {u:"7. Tourism", en:"ancient", tr:"antik, çok eski"}, {u:"7. Tourism", en:"architecture", tr:"mimari"},
+  {u:"7. Tourism", en:"attraction", tr:"turistik cazibe merkezi"}, {u:"7. Tourism", en:"climate", tr:"iklim"},
+  {u:"7. Tourism", en:"cruise", tr:"gemi turu"}, {u:"7. Tourism", en:"destination", tr:"varış yeri, gidilecek yer"},
+  {u:"7. Tourism", en:"fountain", tr:"çeşme, fıskiye"}, {u:"7. Tourism", en:"hospitable", tr:"misafirperver"},
+  {u:"7. Tourism", en:"incredible", tr:"inanılmaz"}, {u:"7. Tourism", en:"landmark", tr:"simge yapı"},
+  {u:"7. Tourism", en:"magnificent", tr:"muhteşem, görkemli"}, {u:"7. Tourism", en:"monument", tr:"anıt"},
+  {u:"7. Tourism", en:"palace", tr:"saray"}, {u:"7. Tourism", en:"preserve", tr:"korumak"},
+  {u:"7. Tourism", en:"ruins", tr:"kalıntılar, harabeler"}, {u:"7. Tourism", en:"rural", tr:"kırsal"},
+  {u:"7. Tourism", en:"souvenir", tr:"hediyelik eşya"}, {u:"7. Tourism", en:"temple", tr:"tapınak"},
+  {u:"7. Tourism", en:"tomb", tr:"mezar, türbe"}, {u:"7. Tourism", en:"urban", tr:"kentsel"},
+  // Unit 8: Chores
+  {u:"8. Chores", en:"allowance", tr:"harçlık"}, {u:"8. Chores", en:"annoyed", tr:"kızgın, sinirlenmiş"},
+  {u:"8. Chores", en:"chore", tr:"ev işi"}, {u:"8. Chores", en:"cooperate", tr:"iş birliği yapmak"},
+  {u:"8. Chores", en:"dishwasher", tr:"bulaşık makinesi"}, {u:"8. Chores", en:"dust", tr:"toz almak"},
+  {u:"8. Chores", en:"duty", tr:"görev, vazife"}, {u:"8. Chores", en:"empty", tr:"boşaltmak"},
+  {u:"8. Chores", en:"furniture", tr:"mobilya"}, {u:"8. Chores", en:"garbage", tr:"çöp"},
+  {u:"8. Chores", en:"grocery shopping", tr:"market alışverişi"}, {u:"8. Chores", en:"ironing", tr:"ütü yapma"},
+  {u:"8. Chores", en:"laundry", tr:"çamaşır yıkama"}, {u:"8. Chores", en:"lawn", tr:"çim"},
+  {u:"8. Chores", en:"messy", tr:"dağınık"}, {u:"8. Chores", en:"mop", tr:"paspaslamak"},
+  {u:"8. Chores", en:"mow", tr:"çim biçmek"}, {u:"8. Chores", en:"neat", tr:"düzenli, tertipli"},
+  {u:"8. Chores", en:"obey", tr:"uymak (kurallara)"}, {u:"8. Chores", en:"obligation", tr:"zorunluluk"},
+  {u:"8. Chores", en:"responsibility", tr:"sorumluluk"}, {u:"8. Chores", en:"set the table", tr:"sofrayı kurmak"},
+  {u:"8. Chores", en:"take turns", tr:"sırayla yapmak"}, {u:"8. Chores", en:"vacuum", tr:"süpürmek (elektrikli)"},
+  // Unit 9: Science
+  {u:"9. Science", en:"achievement", tr:"başarı"}, {u:"9. Science", en:"artificial", tr:"yapay"},
+  {u:"9. Science", en:"cell", tr:"hücre"}, {u:"9. Science", en:"compass", tr:"pusula"},
+  {u:"9. Science", en:"contribution", tr:"katkı"}, {u:"9. Science", en:"cure", tr:"tedavi etmek, çare"},
+  {u:"9. Science", en:"develop", tr:"geliştirmek"}, {u:"9. Science", en:"diagnose", tr:"teşhis koymak"},
+  {u:"9. Science", en:"discover", tr:"keşfetmek"}, {u:"9. Science", en:"disease", tr:"hastalık"},
+  {u:"9. Science", en:"equation", tr:"denklem"}, {u:"9. Science", en:"experiment", tr:"deney"},
+  {u:"9. Science", en:"explode", tr:"patlamak"}, {u:"9. Science", en:"genius", tr:"dahi"},
+  {u:"9. Science", en:"gravity", tr:"yer çekimi"}, {u:"9. Science", en:"invent", tr:"icat etmek"},
+  {u:"9. Science", en:"microbe", tr:"mikrop"}, {u:"9. Science", en:"observe", tr:"gözlemlemek"},
+  {u:"9. Science", en:"patent", tr:"patent"}, {u:"9. Science", en:"printing press", tr:"matbaa"},
+  {u:"9. Science", en:"prize", tr:"ödül"}, {u:"9. Science", en:"prototype", tr:"ilk örnek, prototip"},
+  {u:"9. Science", en:"sample", tr:"örnek, numune"}, {u:"9. Science", en:"satellite", tr:"uydu"},
+  {u:"9. Science", en:"succeed", tr:"başarmak"}, {u:"9. Science", en:"surgery", tr:"ameliyat"},
+  {u:"9. Science", en:"vaccination", tr:"aşılama"}, {u:"9. Science", en:"vaccine", tr:"aşı"},
+  // Unit 10: Natural Forces
+  {u:"10. Natural Forces", en:"aftershock", tr:"artçı sarsıntı"}, {u:"10. Natural Forces", en:"avalanche", tr:"çığ"},
+  {u:"10. Natural Forces", en:"collapse", tr:"çökmek"}, {u:"10. Natural Forces", en:"contaminate", tr:"kirletmek"},
+  {u:"10. Natural Forces", en:"crop", tr:"ekin, mahsul"}, {u:"10. Natural Forces", en:"damage", tr:"hasar, zarar vermek"},
+  {u:"10. Natural Forces", en:"deforestation", tr:"ormansızlaşma"}, {u:"10. Natural Forces", en:"destroy", tr:"yok etmek, yıkmak"},
+  {u:"10. Natural Forces", en:"disaster", tr:"felaket, afet"}, {u:"10. Natural Forces", en:"drought", tr:"kuraklık"},
+  {u:"10. Natural Forces", en:"earthquake", tr:"deprem"}, {u:"10. Natural Forces", en:"erosion", tr:"erozyon"},
+  {u:"10. Natural Forces", en:"erupt", tr:"patlamak (yanardağ)"}, {u:"10. Natural Forces", en:"evacuate", tr:"tahliye etmek"},
+  {u:"10. Natural Forces", en:"extinction", tr:"nesli tükenme"}, {u:"10. Natural Forces", en:"famine", tr:"kıtlık"},
+  {u:"10. Natural Forces", en:"flood", tr:"sel"}, {u:"10. Natural Forces", en:"glacier", tr:"buzul"},
+  {u:"10. Natural Forces", en:"global warming", tr:"küresel ısınma"}, {u:"10. Natural Forces", en:"hurricane", tr:"kasırga"},
+  {u:"10. Natural Forces", en:"injure", tr:"yaralamak"}, {u:"10. Natural Forces", en:"landslide", tr:"heyelan, toprak kayması"},
+  {u:"10. Natural Forces", en:"lightning", tr:"şimşek, yıldırım"}, {u:"10. Natural Forces", en:"magnitude", tr:"büyüklük (deprem)"},
+  {u:"10. Natural Forces", en:"pollution", tr:"kirlilik"}, {u:"10. Natural Forces", en:"precaution", tr:"önlem, tedbir"},
+  {u:"10. Natural Forces", en:"predict", tr:"tahmin etmek"}, {u:"10. Natural Forces", en:"recycle", tr:"geri dönüştürmek"},
+  {u:"10. Natural Forces", en:"rescue", tr:"kurtarmak"}, {u:"10. Natural Forces", en:"shortage", tr:"kıtlık, eksiklik"},
+  {u:"10. Natural Forces", en:"survive", tr:"hayatta kalmak"}, {u:"10. Natural Forces", en:"tornado", tr:"hortum"},
+  {u:"10. Natural Forces", en:"victim", tr:"kurban, afetzede"}, {u:"10. Natural Forces", en:"volcano", tr:"yanardağ"}
+];
+
+let allWords = [];
+let knownSet = new Set();
+let reviewSet = new Set();
+let queue = [];
+let currentWord = null;
+
+function init() {
+  const savedCustom = JSON.parse(localStorage.getItem("lgs_custom_words") || "[]");
+  allWords = [...DEFAULT_WORDS, ...savedCustom];
+  knownSet = new Set(JSON.parse(localStorage.getItem("lgs_known") || "[]"));
+  reviewSet = new Set(JSON.parse(localStorage.getItem("lgs_review") || "[]"));
+
+  populateUnitSelect();
+  buildQueue();
+}
+
+function populateUnitSelect() {
+  const select = document.getElementById("unitSelect");
+  const currentVal = select.value;
+  select.innerHTML = `
+    <option value="ALL">Tüm Üniteler (${allWords.length})</option>
+    <option value="REVIEW">🔁 Bilemediklerim (${reviewSet.size})</option>
+  `;
+  const units = [...new Set(allWords.map(w => w.u))];
+  units.forEach(u => {
+    const opt = document.createElement("option");
+    opt.value = u;
+    opt.textContent = u;
+    select.appendChild(opt);
+  });
+  if ([...select.options].some(o => o.value === currentVal)) {
+    select.value = currentVal;
+  }
+}
+
+function saveState() {
+  localStorage.setItem("lgs_known", JSON.stringify([...knownSet]));
+  localStorage.setItem("lgs_review", JSON.stringify([...reviewSet]));
+  populateUnitSelect();
+}
+
+function buildQueue() {
+  const unit = document.getElementById("unitSelect").value;
+  let pool = [];
+  if (unit === "REVIEW") {
+    pool = allWords.filter(w => reviewSet.has(w.en));
+  } else if (unit === "ALL") {
+    pool = allWords.filter(w => !knownSet.has(w.en));
+  } else {
+    pool = allWords.filter(w => w.u === unit && !knownSet.has(w.en));
+  }
+
+  // Karıştır
+  queue = pool.sort(() => Math.random() - 0.5);
+  updateStats();
+  nextCard();
+}
+
+function changeUnit() {
+  buildQueue();
+}
+
+function updateStats() {
+  document.getElementById("statRemaining").textContent = queue.length;
+  document.getElementById("statKnown").textContent = knownSet.size;
+  document.getElementById("statReview").textContent = reviewSet.size;
+}
+
+function nextCard() {
+  document.getElementById("meaningBox").classList.remove("visible");
+  document.getElementById("tapHint").style.display = "block";
+  document.getElementById("hintBox").style.display = "none";
+  document.getElementById("hintImg").src = "";
+  document.getElementById("hintStatus").textContent = "";
+
+  if (queue.length === 0) {
+    currentWord = null;
+    document.getElementById("cardUnit").textContent = "Tamamlandı 🎉";
+    document.getElementById("cardWord").textContent = "Bu listedeki tüm kelimeler bitti!";
+    document.getElementById("cardMeaning").textContent = "Başka ünite seçebilir veya sıfırlayabilirsiniz.";
+    document.getElementById("meaningBox").classList.add("visible");
+    document.getElementById("tapHint").style.display = "none";
+    updateStats();
+    return;
+  }
+
+  currentWord = queue[0];
+  document.getElementById("cardUnit").textContent = currentWord.u;
+  document.getElementById("cardWord").textContent = currentWord.en;
+  document.getElementById("cardMeaning").textContent = currentWord.tr;
+  updateStats();
+}
+
+function toggleMeaning() {
+  if (!currentWord) return;
+  const box = document.getElementById("meaningBox");
+  const hint = document.getElementById("tapHint");
+  box.classList.toggle("visible");
+  hint.style.display = box.classList.contains("visible") ? "none" : "block";
+}
+
+function markWord(isKnown) {
+  if (!currentWord) return;
+  const wordObj = queue.shift();
+
+  if (isKnown) {
+    knownSet.add(wordObj.en);
+    reviewSet.delete(wordObj.en);
+  } else {
+    reviewSet.add(wordObj.en);
+    knownSet.delete(wordObj.en);
+    // Akıllı tekrar: 3-4 kart sonra yeniden sor
+    const insertPos = Math.min(3, queue.length);
+    queue.splice(insertPos, 0, wordObj);
+  }
+
+  saveState();
+  nextCard();
+}
+
+function speakWord() {
+  if (!currentWord || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(currentWord.en);
+  utter.lang = "en-US";
+  utter.rate = 0.9;
+  window.speechSynthesis.speak(utter);
+}
+
+async function fetchVisualHint() {
+  if (!currentWord) return;
+  const hintBox = document.getElementById("hintBox");
+  const hintImg = document.getElementById("hintImg");
+  const hintStatus = document.getElementById("hintStatus");
+
+  hintBox.style.display = "flex";
+  hintImg.style.display = "none";
+  hintStatus.textContent = "Görsel aranıyor...";
+
+  const query = encodeURIComponent(currentWord.en.split("/")[0].trim());
+  const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrlimit=1&prop=pageimages&pithumbsize=320&format=json&origin=*`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    const pages = data?.query?.pages;
+    if (pages) {
+      const firstPage = Object.values(pages)[0];
+      if (firstPage?.thumbnail?.source) {
+        hintImg.src = firstPage.thumbnail.source;
+        hintImg.style.display = "block";
+        hintStatus.textContent = "Görsel ipucu yüklendi";
+        return;
+      }
+    }
+    hintStatus.textContent = "Bu kelime için uygun görsel bulunamadı.";
+  } catch (e) {
+    hintStatus.textContent = "İnternet bağlantısı kontrol ediliyor...";
+  }
+}
+
+function handleTxtUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const text = e.target.result;
+    const lines = text.split(/\r?\n/);
+    const customList = JSON.parse(localStorage.getItem("lgs_custom_words") || "[]");
+    const existingSet = new Set(allWords.map(w => w.en.toLowerCase()));
+    let addedCount = 0;
+
+    lines.forEach(line => {
+      const clean = line.trim();
+      if (!clean) return;
+      // Tab, tire (-), iki nokta (:) veya virgül ile ayrılmış satırları destekler
+      let parts = clean.split(/\t| - | : |;/);
+      if (parts.length < 2 && clean.includes(",")) {
+        parts = clean.split(",");
+      }
+      if (parts.length >= 2) {
+        const en = parts[0].trim();
+        const tr = parts.slice(1).join(", ").trim();
+        if (en && tr && !existingSet.has(en.toLowerCase())) {
+          const item = { u: "📂 Eklenenler (TXT)", en, tr };
+          customList.push(item);
+          allWords.push(item);
+          existingSet.add(en.toLowerCase());
+          addedCount++;
+        }
+      }
+    });
+
+    localStorage.setItem("lgs_custom_words", JSON.stringify(customList));
+    populateUnitSelect();
+    document.getElementById("unitSelect").value = "📂 Eklenenler (TXT)";
+    buildQueue();
+    showToast(`${addedCount} yeni kelime eklendi!`);
+    event.target.value = "";
+  };
+  reader.readAsText(file, "UTF-8");
+}
+
+function resetProgress() {
+  if (!confirm("Tüm ilerleme sıfırlansın mı? (Yüklediğiniz TXT kelimeleri korunur)")) return;
+  knownSet.clear();
+  reviewSet.clear();
+  saveState();
+  buildQueue();
+  showToast("İlerleme sıfırlandı.");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+init();
+</script>
+</body>
+</html>
