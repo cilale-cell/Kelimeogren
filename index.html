@@ -633,90 +633,111 @@ async function fetchVisualHint() {
 
   hintBox.style.display = "flex";
   hintImg.style.display = "none";
-  hintStatus.textContent = "Görsel ipucu aranıyor...";
+  hintStatus.textContent = "Görsel ipucu hazırlanıyor...";
 
   const cleanWord = currentWord.en.split("/")[0].trim().toLowerCase();
 
-  // Soyut kelimeler ve deyimler için görsel karşılığı yüksek arama terimleri
-  const visualMap = {
-    "frightening": "scary monster haunted house",
-    "thrilling": "roller coaster adrenaline",
-    "challenging": "mountain climbing steep cliff",
-    "fascinating": "northern lights aurora",
-    "amusing": "amusement park fun",
-    "disappointing": "sad face rain",
-    "brave": "superhero lion courage",
-    "honest": "truth polygraph handshake",
-    "generous": "giving gift charity",
-    "selfish": "greedy hoarding",
-    "stubborn": "donkey mule",
-    "jealous": "envy green eyes",
-    "arrogant": "proud crown",
-    "caring": "helping hands heart",
-    "support": "helping hand teamwork",
-    "back up": "teamwork helping",
-    "count on": "trust handshake",
-    "argue": "argument shouting",
-    "apologize": "sorry apology",
-    "accept": "checkmark green tick",
-    "refuse": "cross mark stop sign",
-    "can't stand": "covering ears annoyance",
-    "crazy about": "heart love fan",
-    "prefer": "choice arrows",
-    "pick up": "answering telephone",
-    "hang up": "telephone receiver down",
-    "busy": "busy signal telephone",
-    "available": "open sign green",
-    "urgent": "emergency siren alarm",
-    "melt": "melting ice cube butter",
-    "boil": "boiling water pot",
-    "chop": "chopping vegetables knife",
-    "grate": "grating cheese grater",
-    "knead": "kneading bread dough",
-    "whisk": "whisking eggs bowl",
-    "squeeze": "squeezing lemon juice",
-    "peel": "peeling apple orange",
-    "fry": "frying pan egg",
-    "bake": "baking cake oven",
-    "steam": "steaming vegetables",
-    "messy": "messy bedroom clothes",
-    "neat": "tidy clean room",
-    "dust": "dusting furniture feather duster",
-    "mop": "mopping floor bucket",
-    "vacuum": "vacuum cleaner carpet",
-    "laundry": "washing machine laundry",
-    "ironing": "ironing clothes",
-    "cure": "medicine stethoscope",
-    "diagnose": "doctor xray",
-    "discover": "magnifying glass discovery",
-    "invent": "light bulb invention",
-    "gravity": "falling apple gravity",
-    "survive": "rescue survivor",
-    "precaution": "safety helmet warning",
-    "drought": "cracked dry earth drought",
-    "famine": "empty bowl hunger",
-    "extinction": "dinosaur fossil",
-    "deforestation": "cut trees forest"
+  // Twemoji / OpenMoji yüksek çözünürlüklü net vektör illüstrasyon kodları (Hex)
+  const exactVisualHex = {
+    // Unit 1: Friendship
+    "accept": "2705", "refuse": "274c", "apologize": "1f647", "argue": "1f5e3",
+    "arrogant": "1f451", "back up": "1f91d", "buddy": "1f46c", "caring": "1f917",
+    "count on": "1f91d", "determined": "1f4aa", "excuse": "1f937", "generous": "1f381",
+    "get on well with": "1f46b", "honest": "1f607", "jealous": "1f612", "keep a secret": "1f92b",
+    "laid-back": "1f60e", "loyal": "1f415", "reliable": "1f6e1", "selfish": "1f911",
+    "sneaky": "1f977", "stubborn": "1f434", "support": "1f64c", "tactful": "1f490",
+    // Unit 2: Teen Life
+    "archery": "1f3f9", "backpack": "1f392", "can't stand": "1f92c", "casual": "1f455",
+    "compass": "1f9ed", "countryside": "1f3de", "crazy about": "1f60d", "equipment": "1f3bd",
+    "fond of": "2764", "impressive": "1f929", "keen on": "1f525", "pocketknife": "1f52a",
+    "prefer": "2696", "recommend": "1f44d", "ridiculous": "1f921", "snob": "1f9d0",
+    "tent": "26fa", "torch": "1f526", "trekking": "1f97e", "unbearable": "1f62b",
+    // Unit 3: In the Kitchen
+    "bake": "1f9c1", "bitter": "2615", "boil": "1f372", "chop": "1f52a",
+    "crush": "1f9c4", "cuisine": "1f37d", "dice": "1f954", "dough": "1f950",
+    "drain": "1f35d", "fry": "1f373", "garlic": "1f9c4", "grate": "1f9c0",
+    "grill": "1f356", "ingredient": "1f95a", "knead": "1f35e", "mash": "1f954",
+    "melt": "1f9c8", "peel": "1f34c", "pinch": "1f90f", "pour": "1fad7",
+    "recipe": "1f4d6", "roast": "1f357", "slice": "1f35e", "sour": "1f34b",
+    "spicy": "1f336", "sprinkle": "1f9c2", "squeeze": "1f34b", "steam": "1f966",
+    "stir": "1f944", "whisk": "1f95a",
+    // Unit 4: On the Phone
+    "appointment": "1f4c5", "available": "1f7e2", "book": "1f3ab", "busy": "1f534",
+    "call back": "1f4f2", "confirm": "2714", "deliver": "1f69a", "dial": "1f4de",
+    "disturb": "1f6ab", "embarrassed": "1f633", "emergency": "1f6a8", "extension": "260e",
+    "get in touch": "1f4ac", "hang on": "23f3", "hang up": "1f4f5", "hold on": "270b",
+    "keep in touch": "1f4e8", "pick up": "1f4de", "put through": "1f500", "urgent": "26a0",
+    // Unit 5: The Internet
+    "access": "1f513", "account": "1f464", "addict": "1f4f1", "attachment": "1f4ce",
+    "avoid": "1f6ab", "browser": "1f310", "comment": "1f4ac", "connection": "1f4f6",
+    "delete": "1f5d1", "download": "2b07", "ignore": "1f648", "log in": "1f511",
+    "password": "1f512", "register": "1f4dd", "search engine": "1f50d", "sign up": "270d",
+    "stranger": "1f575", "subscribe": "1f514", "upload": "2b06", "username": "1f3f7",
+    // Unit 6: Adventures
+    "adventurous": "1f9d7", "amusing": "1f3a2", "brave": "1f981", "canoeing": "1f6f6",
+    "caving": "1f987", "challenging": "1f3d4", "courage": "1f9b8", "disappointing": "1f61e",
+    "experience": "1f30d", "explore": "1f9ed", "fascinating": "2728", "frightening": "1f47b",
+    "goggles": "1f97d", "helmet": "1fa96", "instructor": "1f9d1-200d-1f3eb", "paddle": "1f6a3",
+    "paragliding": "1fa82", "scuba diving": "1f93f", "thrilling": "1f3a2",
+    // Unit 7: Tourism
+    "accommodation": "1f3e8", "all-inclusive": "1f3d6", "ancient": "1f3db", "architecture": "1f3f0",
+    "attraction": "1f5fd", "climate": "2600", "cruise": "1f6f3", "destination": "1f4cd",
+    "fountain": "26f2", "hospitable": "1f917", "incredible": "1f929", "landmark": "1f5fc",
+    "magnificent": "1f3f0", "monument": "1f5ff", "palace": "1f3f0", "preserve": "1f3db",
+    "ruins": "1f3da", "rural": "1f3e1", "souvenir": "1f9f2", "temple": "1f6d5",
+    "tomb": "26b0", "urban": "1f3d9",
+    // Unit 8: Chores
+    "allowance": "1f4b5", "annoyed": "1f620", "chore": "1f9f9", "cooperate": "1f91d",
+    "dishwasher": "1f37d", "dust": "1f9f9", "duty": "1f4cb", "empty": "1f5d1",
+    "furniture": "1f6cb", "garbage": "1f5d1", "grocery shopping": "1f6d2", "ironing": "1f454",
+    "laundry": "1f9fa", "lawn": "1f331", "messy": "1f4a5", "mop": "1faa3",
+    "mow": "1f33f", "neat": "2728", "obey": "1f44c", "obligation": "1f4dc",
+    "responsibility": "1f396", "set the table": "1f374", "take turns": "1f504", "vacuum": "1f9f9",
+    // Unit 9: Science
+    "achievement": "1f3c6", "artificial": "1f916", "cell": "1f9ec", "contribution": "1f9e9",
+    "cure": "1f48a", "develop": "2699", "diagnose": "1fa7a", "discover": "1f52c",
+    "disease": "1f9a0", "equation": "1f9ee", "experiment": "1f9ea", "genius": "1f9e0",
+    "gravity": "1f34e", "invent": "1f4a1", "microbe": "1f9a0", "observe": "1f52d",
+    "patent": "1f4dc", "printing press": "1f5a8", "prototype": "1f9be", "satellite": "1f6f0",
+    "surgery": "1fa79", "vaccine": "1f489",
+    // Unit 10: Natural Forces
+    "aftershock": "1f3da", "avalanche": "1f3d4", "collapse": "1f3da", "contaminate": "2623",
+    "damage": "1f4a5", "deforestation": "1fab5", "destroy": "1f4a5", "disaster": "1f32a",
+    "drought": "1f3dc", "earthquake": "1f3da", "erosion": "1f3d4", "erupt": "1f30b",
+    "evacuate": "1f3c3", "extinction": "1f996", "famine": "1f963", "flood": "1f30a",
+    "glacier": "1f9ca", "global warming": "1f321", "hurricane": "1f300", "landslide": "1faa8",
+    "magnitude": "1f4c8", "precaution": "26d1", "recycle": "267b", "rescue": "1f692",
+    "survive": "1f6df", "tornado": "1f32a", "victim": "1f915", "volcano": "1f30b"
   };
 
-  const searchTerm = visualMap[cleanWord] || cleanWord;
-  const query = encodeURIComponent(searchTerm);
+  // 1. Öncelik: Kesin görsel eşleşmesi varsa doğrudan net SVG illüstrasyonu yükle
+  if (exactVisualHex[cleanWord]) {
+    hintImg.src = `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${exactVisualHex[cleanWord]}.svg`;
+    hintImg.style.width = "120px";
+    hintImg.style.height = "120px";
+    hintImg.style.padding = "12px";
+    hintImg.style.objectFit = "contain";
+    hintImg.style.display = "block";
+    hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
+    return;
+  }
+
+  // 2. Öncelik: TXT ile sonradan eklenen özel kelimeler için Wikimedia Commons'ta dergi/belge hariç ara
+  hintImg.style.width = "auto";
+  hintImg.style.height = "auto";
+  hintImg.style.padding = "0";
+  hintImg.style.objectFit = "cover";
+
+  const query = encodeURIComponent(cleanWord);
+  const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap+${query}+-magazine+-cover+-page+-book+-newspaper&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*`;
 
   try {
-    // Sadece Wikimedia Commons fotoğraf ve çizim havuzunda ara (Wikipedia biyografilerini hariç tutar)
-    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${query}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360&format=json&origin=*`;
     const res = await fetch(commonsUrl);
     const data = await res.json();
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-
-    // Portre, belge, harita ve alakasız dosyaları filtrele
     const validMedia = pages.find(p => {
-      const title = (p?.title || "").toLowerCase();
       const thumb = p?.imageinfo?.[0]?.thumburl || "";
-      if (!thumb) return false;
-      if (thumb.endsWith(".pdf") || thumb.endsWith(".djvu") || thumb.endsWith(".ogg")) return false;
-      if (title.includes("portrait") || title.includes("headshot") || title.includes("actor") || title.includes("politician")) return false;
-      return true;
+      return thumb && !thumb.toLowerCase().endsWith(".pdf") && !thumb.toLowerCase().endsWith(".djvu");
     });
 
     if (validMedia) {
@@ -725,7 +746,6 @@ async function fetchVisualHint() {
       hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
       return;
     }
-
     hintStatus.textContent = "Bu kelime için görsel bulunamadı. Cevap için karta dokunun ↻";
   } catch (e) {
     hintStatus.textContent = "Bağlantı kurulamadı. Cevap için karta dokunun ↻";
