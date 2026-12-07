@@ -633,18 +633,44 @@ async function fetchVisualHint() {
 
   hintBox.style.display = "flex";
   hintImg.style.display = "none";
-  hintStatus.textContent = "Görsel ipucu aranıyor...";
+  hintStatus.textContent = "Üniteye uygun görsel aranıyor...";
 
   const cleanWord = currentWord.en.split("/")[0].trim();
-  const query = encodeURIComponent(cleanWord);
+
+  // Ünite adına göre arama bağlamı ekle (Yanlış anlamları önlemek için)
+  const unitKeywords = {
+    "1. Friendship": "friendship friends",
+    "2. Teen Life": "teenager activity",
+    "3. In the Kitchen": "cooking food kitchen",
+    "4. On the Phone": "telephone call",
+    "5. The Internet": "computer internet",
+    "6. Adventures": "extreme sport adventure",
+    "7. Tourism": "tourism landmark travel",
+    "8. Chores": "housework cleaning",
+    "9. Science": "science laboratory",
+    "10. Natural Forces": "natural disaster nature"
+  };
+
+  const contextTag = unitKeywords[currentWord.u] || "";
+  const contextualQuery = encodeURIComponent(`${cleanWord} ${contextTag}`.trim());
+  const plainQuery = encodeURIComponent(cleanWord);
 
   try {
-    // 1. Aşama: Wikipedia'da ilk 5 sonucu tara, resmi olan ilk sayfayı bul
-    const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${query}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
-    const res1 = await fetch(wikiUrl);
-    const data1 = await res1.json();
-    const pages1 = data1?.query?.pages ? Object.values(data1.query.pages) : [];
-    const pageWithImg = pages1.find(p => p?.thumbnail?.source);
+    // 1. Aşama: Önce ünite bağlamıyla Wikipedia'da ara
+    let url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${contextualQuery}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
+    let res = await fetch(url);
+    let data = await res.json();
+    let pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+    let pageWithImg = pages.find(p => p?.thumbnail?.source);
+
+    // Bağlamlı aramada bulunamazsa kelimenin kendisiyle Wikipedia'da ara
+    if (!pageWithImg) {
+      url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${plainQuery}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
+      res = await fetch(url);
+      data = await res.json();
+      pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+      pageWithImg = pages.find(p => p?.thumbnail?.source);
+    }
 
     if (pageWithImg) {
       hintImg.src = pageWithImg.thumbnail.source;
@@ -653,8 +679,8 @@ async function fetchVisualHint() {
       return;
     }
 
-    // 2. Aşama: Wikipedia'da kapak resmi yoksa doğrudan Wikimedia Commons görsel havuzunda ara
-    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${query}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*`;
+    // 2. Aşama: Wikimedia Commons fotoğraf havuzunda bağlamlı ara
+    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${contextualQuery}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*`;
     const res2 = await fetch(commonsUrl);
     const data2 = await res2.json();
     const pages2 = data2?.query?.pages ? Object.values(data2.query.pages) : [];
@@ -675,7 +701,6 @@ async function fetchVisualHint() {
     hintStatus.textContent = "Bağlantı kurulamadı. Cevap için karta dokunun ↻";
   }
 }
-
 function handleTxtUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
