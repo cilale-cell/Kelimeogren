@@ -633,60 +633,90 @@ async function fetchVisualHint() {
 
   hintBox.style.display = "flex";
   hintImg.style.display = "none";
-  hintStatus.textContent = "Üniteye uygun görsel aranıyor...";
+  hintStatus.textContent = "Görsel ipucu aranıyor...";
 
-  const cleanWord = currentWord.en.split("/")[0].trim();
+  const cleanWord = currentWord.en.split("/")[0].trim().toLowerCase();
 
-  // Ünite adına göre arama bağlamı ekle (Yanlış anlamları önlemek için)
-  const unitKeywords = {
-    "1. Friendship": "friendship friends",
-    "2. Teen Life": "teenager activity",
-    "3. In the Kitchen": "cooking food kitchen",
-    "4. On the Phone": "telephone call",
-    "5. The Internet": "computer internet",
-    "6. Adventures": "extreme sport adventure",
-    "7. Tourism": "tourism landmark travel",
-    "8. Chores": "housework cleaning",
-    "9. Science": "science laboratory",
-    "10. Natural Forces": "natural disaster nature"
+  // Soyut kelimeler ve deyimler için görsel karşılığı yüksek arama terimleri
+  const visualMap = {
+    "frightening": "scary monster haunted house",
+    "thrilling": "roller coaster adrenaline",
+    "challenging": "mountain climbing steep cliff",
+    "fascinating": "northern lights aurora",
+    "amusing": "amusement park fun",
+    "disappointing": "sad face rain",
+    "brave": "superhero lion courage",
+    "honest": "truth polygraph handshake",
+    "generous": "giving gift charity",
+    "selfish": "greedy hoarding",
+    "stubborn": "donkey mule",
+    "jealous": "envy green eyes",
+    "arrogant": "proud crown",
+    "caring": "helping hands heart",
+    "support": "helping hand teamwork",
+    "back up": "teamwork helping",
+    "count on": "trust handshake",
+    "argue": "argument shouting",
+    "apologize": "sorry apology",
+    "accept": "checkmark green tick",
+    "refuse": "cross mark stop sign",
+    "can't stand": "covering ears annoyance",
+    "crazy about": "heart love fan",
+    "prefer": "choice arrows",
+    "pick up": "answering telephone",
+    "hang up": "telephone receiver down",
+    "busy": "busy signal telephone",
+    "available": "open sign green",
+    "urgent": "emergency siren alarm",
+    "melt": "melting ice cube butter",
+    "boil": "boiling water pot",
+    "chop": "chopping vegetables knife",
+    "grate": "grating cheese grater",
+    "knead": "kneading bread dough",
+    "whisk": "whisking eggs bowl",
+    "squeeze": "squeezing lemon juice",
+    "peel": "peeling apple orange",
+    "fry": "frying pan egg",
+    "bake": "baking cake oven",
+    "steam": "steaming vegetables",
+    "messy": "messy bedroom clothes",
+    "neat": "tidy clean room",
+    "dust": "dusting furniture feather duster",
+    "mop": "mopping floor bucket",
+    "vacuum": "vacuum cleaner carpet",
+    "laundry": "washing machine laundry",
+    "ironing": "ironing clothes",
+    "cure": "medicine stethoscope",
+    "diagnose": "doctor xray",
+    "discover": "magnifying glass discovery",
+    "invent": "light bulb invention",
+    "gravity": "falling apple gravity",
+    "survive": "rescue survivor",
+    "precaution": "safety helmet warning",
+    "drought": "cracked dry earth drought",
+    "famine": "empty bowl hunger",
+    "extinction": "dinosaur fossil",
+    "deforestation": "cut trees forest"
   };
 
-  const contextTag = unitKeywords[currentWord.u] || "";
-  const contextualQuery = encodeURIComponent(`${cleanWord} ${contextTag}`.trim());
-  const plainQuery = encodeURIComponent(cleanWord);
+  const searchTerm = visualMap[cleanWord] || cleanWord;
+  const query = encodeURIComponent(searchTerm);
 
   try {
-    // 1. Aşama: Önce ünite bağlamıyla Wikipedia'da ara
-    let url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${contextualQuery}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
-    let res = await fetch(url);
-    let data = await res.json();
-    let pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-    let pageWithImg = pages.find(p => p?.thumbnail?.source);
+    // Sadece Wikimedia Commons fotoğraf ve çizim havuzunda ara (Wikipedia biyografilerini hariç tutar)
+    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${query}&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=360&format=json&origin=*`;
+    const res = await fetch(commonsUrl);
+    const data = await res.json();
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
 
-    // Bağlamlı aramada bulunamazsa kelimenin kendisiyle Wikipedia'da ara
-    if (!pageWithImg) {
-      url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${plainQuery}&gsrlimit=5&prop=pageimages&pithumbsize=360&format=json&origin=*`;
-      res = await fetch(url);
-      data = await res.json();
-      pages = data?.query?.pages ? Object.values(data.query.pages) : [];
-      pageWithImg = pages.find(p => p?.thumbnail?.source);
-    }
-
-    if (pageWithImg) {
-      hintImg.src = pageWithImg.thumbnail.source;
-      hintImg.style.display = "block";
-      hintStatus.textContent = "Cevabı görmek için karta dokunun ↻";
-      return;
-    }
-
-    // 2. Aşama: Wikimedia Commons fotoğraf havuzunda bağlamlı ara
-    const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=filetype:bitmap|drawing+${contextualQuery}&gsrnamespace=6&gsrlimit=5&prop=imageinfo&iiprop=url&iiurlwidth=360&format=json&origin=*`;
-    const res2 = await fetch(commonsUrl);
-    const data2 = await res2.json();
-    const pages2 = data2?.query?.pages ? Object.values(data2.query.pages) : [];
-    const validMedia = pages2.find(p => {
+    // Portre, belge, harita ve alakasız dosyaları filtrele
+    const validMedia = pages.find(p => {
+      const title = (p?.title || "").toLowerCase();
       const thumb = p?.imageinfo?.[0]?.thumburl || "";
-      return thumb && !thumb.toLowerCase().endsWith(".pdf") && !thumb.toLowerCase().endsWith(".djvu");
+      if (!thumb) return false;
+      if (thumb.endsWith(".pdf") || thumb.endsWith(".djvu") || thumb.endsWith(".ogg")) return false;
+      if (title.includes("portrait") || title.includes("headshot") || title.includes("actor") || title.includes("politician")) return false;
+      return true;
     });
 
     if (validMedia) {
@@ -701,7 +731,7 @@ async function fetchVisualHint() {
     hintStatus.textContent = "Bağlantı kurulamadı. Cevap için karta dokunun ↻";
   }
 }
-function handleTxtUpload(event) {
+  function handleTxtUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
 
